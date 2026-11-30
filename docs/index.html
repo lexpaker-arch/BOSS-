@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v9.5)</title>
+<title>BOSS - EXODRIVE (v9.6)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -167,6 +167,12 @@
             <div class="status-box"><div id="statusDot" class="status-dot ok"></div><span id="statusText">ONLINE</span></div>
             <button class="icon-btn" onclick="toggleMute()" id="btnMute" title="Voz">🔊</button>
             <button class="icon-btn" onclick="toggleVoiceMode()" title="Modo Voz (Mãos Livres)">🎧</button>
+            
+            <!-- SELETOR DE FOCO PARA CELULAR -->
+            <select id="projectSelectMobile" class="config-select" style="width: 100px; margin: 0 5px; padding: 2px; font-size: 10px; height: 28px; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--accent);" onchange="mudarProjetoManual(this.value)">
+                <option value="">FOCO...</option>
+            </select>
+
             <button class="icon-btn" onclick="toggleConfig()" title="Configurações">⚙</button>
         </div>
     </header>
@@ -714,9 +720,9 @@ async function carregarMemoriaFirebase() {
             dbMemory = null;
         }
 
-        // 2. Memória Global (CORRIGIDO PARA O SEU CAMINHO)
+        // 2. Memória Global (CORRIGIDO: memoria_global / core)
         try {
-            const globalRef = window.doc(window.db, "memoria_global", "core"); // <-- AQUI ESTÁ A CORREÇÃO
+            const globalRef = window.doc(window.db, "memoria_global", "core");
             const globalSnap = await window.getDoc(globalRef);
             if (globalSnap.exists()) {
                 dbGlobalMemory = globalSnap.data();
@@ -944,15 +950,31 @@ async function mapearRepositorio() {
         document.getElementById('metric-index-status').style.color = '#10b981';
         atualizarHUD();
         
+        // Popula Seletor da Barra Lateral (PC)
         const select = document.getElementById('projectSelect');
-        select.innerHTML = '<option value="">-- Selecione um Repositório --</option>';
-        listaRepos.forEach(repo => {
-            const opt = document.createElement('option');
-            opt.value = repo;
-            opt.textContent = repo.split('/')[1];
-            select.appendChild(opt);
-        });
-        select.value = projetoAtivo; 
+        if(select) {
+            select.innerHTML = '<option value="">-- Selecione um Repositório --</option>';
+            listaRepos.forEach(repo => {
+                const opt = document.createElement('option');
+                opt.value = repo;
+                opt.textContent = repo.split('/')[1];
+                select.appendChild(opt);
+            });
+            select.value = projetoAtivo; 
+        }
+
+        // Popula Seletor do Cabeçalho (Mobile)
+        const selectMobile = document.getElementById('projectSelectMobile');
+        if(selectMobile) {
+            selectMobile.innerHTML = '<option value="">FOCO...</option>';
+            listaRepos.forEach(repo => {
+                const opt = document.createElement('option');
+                opt.value = repo;
+                opt.textContent = repo.split('/')[1];
+                selectMobile.appendChild(opt);
+            });
+            selectMobile.value = projetoAtivo;
+        }
 
         if (projetoAtivo) carregarMemoriaFirebase();
     } catch(e) {
@@ -1106,6 +1128,9 @@ async function enviar() {
     const input = document.getElementById('input');
     const texto = input.value.trim();
     if (!texto && !imagemAnexadaBase64 && !arquivoAnexado) return;
+
+    // CORREÇÃO: Sanitiza o nome do projeto para o Firebase
+    if (projetoAtivo) projetoAtivo = projetoAtivo.split('/').filter(Boolean).slice(0, 2).join('/');
 
     if (!isMemoryLoaded && projetoDaVez) {
         addLog("Aguarde a memória sincronizar antes de enviar.");
