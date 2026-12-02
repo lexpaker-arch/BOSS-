@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v9.6)</title>
+<title>BOSS - EXODRIVE (v9.7)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -720,7 +720,7 @@ async function carregarMemoriaFirebase() {
             dbMemory = null;
         }
 
-        // 2. Memória Global (CORRIGIDO: memoria_global / core)
+        // 2. Memória Global
         try {
             const globalRef = window.doc(window.db, "memoria_global", "core");
             const globalSnap = await window.getDoc(globalRef);
@@ -840,7 +840,7 @@ ${memoriaRag ? `Conversas antigas relevantes:\n${memoriaRag}` : 'Nenhuma.'}
 ${agendaInterna.length > 0 ? agendaInterna.join(', ') : 'Nenhuma tarefa.'}
 
 === REGRA DE CONTEXTO ===
-Você TEM MEMÓRIA das últimas mensagens (o histórico recente está no seu contexto). Se o usuário perguntar "do que estávamos falando", leia as mensagens anteriores e responda. NUNCA diga que não tem memória ou que é uma IA sem contexto.
+Você TEM MEMÓRIA das últimas mensagens (o histórico recente está no seu contexto). Se o usuário perguntar "do que estávamos falando", leia as mensagens anteriores e responda. NUNCA diga que não tem memória ou que é uma IA sem contexto. Se o usuário disser que já discutiram algo, confie nele e busque na memória de longo prazo.
 
 === REGRA DE EXECUÇÃO (CRÍTICO) ===
 NUNCA peça permissão para usar uma ferramenta. Execute-a imediatamente.
@@ -868,7 +868,7 @@ Use GITHUB_PATCH com <<<OLD>>>, <<<NEW>>> e feche com <<<END>>>. O trecho OLD de
 10. [AGENDA_DEL: termo]
 11. [WEB_SEARCH: termo]
 12. [WEB_FETCH: url]
-13. [GENERATE_IMAGE: prompt]
+13. [GENERATE_IMAGE: prompt em inglês, super detalhado, estilo, iluminação, resolução] - Gere prompts longos e descritivos em inglês para modelos de imagem.
 14. [IMAGE_SEARCH: termo]
 15. [VIDEO_SEARCH: termo]
 16. [PROJECT: código_mermaid]
@@ -1115,6 +1115,7 @@ function testeDeFumaca() {
         if (html.includes('voiceModeOverlay')) sucessos.push("✅ Modo Voz OK");
         if (html.includes('mudarProjetoManual')) sucessos.push("✅ Seletor Manual OK");
         if (html.includes('memoria_global')) sucessos.push("✅ Memória Global OK");
+        if (html.includes('PROMPT DE IMAGEM')) sucessos.push("✅ Prompt de Imagem OK");
         
         t.wrapper.remove();
         let msgFinal = "📋 **DIAGNÓSTICO**\n\n**OK:**\n" + sucessos.join('\n') + "\n\n**Falhas:**\n" + (erros.length ? erros.join('\n') : 'Nenhuma.');
@@ -1169,7 +1170,7 @@ async function enviar() {
         const memoriaRag = buscarMemoriaAntiga(texto, projetoDaVez);
         const isConversational = ['acha', 'pensa', 'opinião'].some(p => texto.toLowerCase().includes(p));
         
-        let msgs = [{ role: 'system', content: buildSystemPrompt(isConversational, memoriaRag) }, ...historicoRecenteNuvem.slice(-6)];
+        let msgs = [{ role: 'system', content: buildSystemPrompt(isConversational, memoriaRag) }, ...historicoRecenteNuvem.slice(-15)]; // AUMENTADO PARA 15
         if (userContent) msgs.push({ role: 'user', content: userContent });
 
         let continuar = true, tentativas = 0, respostaFinal = "";
