@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v9.7)</title>
+<title>BOSS - EXODRIVE (v9.8)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -668,7 +668,8 @@ function addMsg(tipo, texto, salvar = true, proj = projetoAtivo) {
 async function salvarHistoricoRecenteNuvem() {
     if (!projetoAtivo || !window.db) return;
     try {
-        const docRef = window.doc(window.db, "historico", projetoAtivo);
+        const repoLimpo = projetoAtivo.split('/').pop(); // LIMPEZA
+        const docRef = window.doc(window.db, "historico", repoLimpo);
         await window.setDoc(docRef, { mensagens: historicoRecenteNuvem }, { merge: true });
     } catch(e) { console.error("Erro ao salvar histórico recente: ", e); }
 }
@@ -708,8 +709,10 @@ async function carregarMemoriaFirebase() {
         addLog(`Buscando memória no Firebase...`);
         isMemoryLoaded = false;
         
+        const repoLimpo = projetoAtivo.split('/').pop(); // LIMPEZA
+
         // 1. Projeto Atual
-        const docRef = window.doc(window.db, "projetos", projetoAtivo);
+        const docRef = window.doc(window.db, "projetos", repoLimpo); 
         const docSnap = await window.getDoc(docRef);
         if (docSnap.exists()) {
             dbMemory = docSnap.data();
@@ -734,7 +737,7 @@ async function carregarMemoriaFirebase() {
         } catch (eGlobal) { console.warn("Sem memória global", eGlobal); }
 
         // 3. Histórico Recente
-        const histRef = window.doc(window.db, "historico", projetoAtivo);
+        const histRef = window.doc(window.db, "historico", repoLimpo); // LIMPEZA
         const histSnap = await window.getDoc(histRef);
         if (histSnap.exists() && histSnap.data().mensagens) {
             historicoRecenteNuvem = histSnap.data().mensagens;
@@ -757,31 +760,46 @@ async function salvarMemoriaFirebase(resumo, fatosJson) {
     try {
         addLog(`Salvando memória no Firebase...`);
         
+        const repoLimpo = projetoAtivo.split('/').pop(); // LIMPEZA
+
         // 1. Salva no Projeto Atual
-        const docRef = window.doc(window.db, "projetos", projetoAtivo);
-        const docSnap = await window.getDoc(docRef);
-        let fatosAntigos = {};
-        if(docSnap.exists() && docSnap.data().fatos_tecnicos) { fatosAntigos = docSnap.data().fatos_tecnicos; }
-        const novosFatos = { ...fatosAntigos, ...fatosJson };
+        try {
+            const docRef = window.doc(window.db, "projetos", repoLimpo); 
+            const docSnap = await window.getDoc(docRef);
+            let fatosAntigos = {};
+            if(docSnap.exists() && docSnap.data().fatos_tecnicos) { fatosAntigos = docSnap.data().fatos_tecnicos; }
+            const novosFatos = { ...fatosAntigos, ...fatosJson };
 
-        await window.setDoc(docRef, {
-            diario_bordo: resumo,
-            fatos_tecnicos: novosFatos,
-            ultima_atualizacao: new Date().toISOString()
-        }, { merge: true });
+            await window.setDoc(docRef, {
+                diario_bordo: resumo,
+                fatos_tecnicos: novosFatos,
+                ultima_atualizacao: new Date().toISOString()
+            }, { merge: true });
+            
+            dbMemory = { diario_bordo: resumo, fatos_tecnicos: novosFatos };
+            addLog(`Memória salva no Projeto!`);
+        } catch (eProj) {
+            console.error("Erro ao salvar no projeto (Firebase): ", eProj);
+            addLog("Falha ao salvar no projeto.");
+        }
         
-        // 2. Salva na Memória Global (Coleção "memoria_global", Documento "core")
-        const globalRef = window.doc(window.db, "memoria_global", "core");
-        await window.setDoc(globalRef, {
-            diario_bordo: resumo,
-            ultima_atualizacao: new Date().toISOString()
-        }, { merge: true });
+        // 2. Salva na Memória Global (Blindado: salva mesmo se o projeto falhar)
+        try {
+            const globalRef = window.doc(window.db, "memoria_global", "core");
+            await window.setDoc(globalRef, {
+                diario_bordo: resumo,
+                ultima_atualizacao: new Date().toISOString()
+            }, { merge: true });
+            
+            dbGlobalMemory = { diario_bordo: resumo };
+            addLog(`Memória salva na Global!`);
+        } catch (eGlobal) {
+            console.error("Erro ao salvar no global (Firebase): ", eGlobal);
+            addLog("Falha ao salvar no global.");
+        }
 
-        addLog(`Memória salva no Firebase (Projeto + Global)!`);
-        dbMemory = { diario_bordo: resumo, fatos_tecnicos: novosFatos };
-        dbGlobalMemory = { diario_bordo: resumo };
     } catch (e) {
-        console.error("Erro ao salvar Firebase: ", e);
+        console.error("Erro geral ao salvar Firebase: ", e);
     }
 }
 
