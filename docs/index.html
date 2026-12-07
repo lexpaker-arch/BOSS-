@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v9.9)</title>
+<title>BOSS - EXODRIVE (v10.0)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -419,7 +419,7 @@ let todosOsHistoricos = JSON.parse(localStorage.getItem('boss_historico_full')) 
 let historicoCompleto = todosOsHistoricos[projetoAtivo] || [];
 let historicoRecenteNuvem = []; 
 let dbGlobalMemory = null; 
-let estadoBancada = null; // NOVO: Estado Ativo
+let estadoBancada = null; 
 
 let memoriaDecisoes = JSON.parse(localStorage.getItem('boss_memoria_decisoes')) || [];
 let agendaInterna = JSON.parse(localStorage.getItem('boss_agenda_interna')) || []; 
@@ -726,6 +726,34 @@ async function salvarHistoricoRecenteNuvem() {
     } catch(e) { console.error("Erro ao salvar histórico recente: ", e); }
 }
 
+// ESTADO ATIVO (CLOUDFLARE KV)
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && historicoRecenteNuvem.length > 0) {
+        const payload = JSON.stringify({
+            projeto: projetoAtivo,
+            ultimasMensagens: historicoRecenteNuvem.slice(-6)
+        });
+        const blob = new Blob([payload], { type: 'application/json' });
+        navigator.sendBeacon(`${WORKER_URL}/api/salvar-estado`, blob);
+        addLog("Estado da bancada enviado para a nuvem.");
+    }
+});
+
+async function carregarEstadoBancada() {
+    if (!projetoAtivo) return null;
+    try {
+        const res = await fetch(`${WORKER_URL}/api/estado`);
+        if (res.ok) {
+            const data = await res.json();
+            if (data && data.ultimo_passo) {
+                addLog("Estado da bancada recuperado do KV.");
+                return data;
+            }
+        }
+    } catch (e) { console.warn("Sem estado da bancada no KV.", e); }
+    return null;
+}
+
 function avaliar(btn, resposta, isBom) {
     const parent = btn.parentElement;
     if (isBom) { parent.innerHTML = '<span style="color:#10b981; font-size:10px;">✅ Avaliado.</span>'; }
@@ -798,13 +826,13 @@ async function carregarMemoriaFirebase() {
             historicoRecenteNuvem = []; 
         }
 
-        // 4. NOVO: Estado Ativo (Onde Paramos)
+        // 4. Estado Ativo (Firebase)
         try {
             const estadoRef = window.doc(window.db, "estado_bancada", repoLimpo);
             const estadoSnap = await window.getDoc(estadoRef);
             if (estadoSnap.exists()) {
                 estadoBancada = estadoSnap.data();
-                addLog("Estado da bancada recuperado.");
+                addLog("Estado da bancada recuperado do Firebase.");
             } else {
                 estadoBancada = null;
             }
@@ -859,7 +887,7 @@ async function salvarMemoriaFirebase(resumo, fatosJson, estadoJson = null) {
             console.error("Erro ao salvar no global: ", eGlobal);
         }
 
-        // 3. NOVO: Salva o Estado da Bancada (Onde Paramos)
+        // 3. Salva o Estado da Bancada (Onde Paramos)
         if (estadoJson) {
             try {
                 const estadoRef = window.doc(window.db, "estado_bancada", repoLimpo);
@@ -927,7 +955,7 @@ function buildSystemPrompt(isConversational = false, memoriaRag = "") {
         if (dbMemory.fatos_tecnicos) memFirebaseStr += `- Fatos Técnicos (JSON): ${JSON.stringify(dbMemory.fatos_tecnicos)}\n`;
     }
 
-    // NOVO: Estado Ativo no Prompt
+    // Estado Ativo no Prompt
     let estadoStr = "";
     if (estadoBancada) {
         estadoStr = `=== ESTADO ATUAL DA BANCADA ===
@@ -1238,6 +1266,7 @@ function testeDeFumaca() {
         if (html.includes('hud-diagrama')) sucessos.push("✅ Tela Tática OK");
         if (html.includes('estado_bancada')) sucessos.push("✅ Estado Ativo OK");
         if (html.includes('modo-palco')) sucessos.push("✅ Modo Palco OK");
+        if (html.includes('sendBeacon')) sucessos.push("✅ sendBeacon (KV) OK");
         
         t.wrapper.remove();
         let msgFinal = "📋 **DIAGNÓSTICO**\n\n**OK:**\n" + sucessos.join('\n') + "\n\n**Falhas:**\n" + (erros.length ? erros.join('\n') : 'Nenhuma.');
@@ -1538,7 +1567,7 @@ function salvarAnotacao() { const cv = document.getElementById('drawCanvas'); im
 async function falarTexto(texto) {
     if (!vozAtiva || !texto || !texto.trim()) return;
 
-    // Limpeza total do texto: remove tags, markdown, setas, emojis e pontuação de leitura
+    // Limpeza total do texto
     let limpo = texto
         .replace(/\[.*?\]/g, '') 
         .replace(/[*_~`#|>]/g, '') 
@@ -1573,6 +1602,7 @@ async function falarTexto(texto) {
             const u = new SpeechSynthesisUtterance(limpo);
             const vozes = window.speechSynthesis.getVoices();
             
+            // Prioridade: Francisca Natural -> Thalita Natural -> Qualquer voz pt-BR
             const vozNeural = 
                 vozes.find(v => v.name.includes('Francisca') && v.name.includes('Natural')) ||
                 vozes.find(v => v.name.includes('Thalita') && v.name.includes('Natural')) ||
@@ -1581,8 +1611,8 @@ async function falarTexto(texto) {
 
             if (vozNeural) u.voice = vozNeural;
             u.lang = 'pt-BR'; 
-            u.rate = 1.15; 
-            u.pitch = 1.02; 
+            u.rate = 1.15; // Cadência ágil de bancada
+            u.pitch = 1.02; // Tom natural
             u.onend = () => { if (isVoiceModeActive) { updateVoiceOrb('listening'); iniciarEscuta(); } };
             window.speechSynthesis.speak(u);
         }
@@ -1629,9 +1659,15 @@ if (window.speechSynthesis) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    const pRepos = mapearRepositorio();
-    const pMemoria = projetoAtivo ? carregarMemoriaFirebase() : Promise.resolve();
-    await Promise.all([pRepos, pMemoria]);
+    await mapearRepositorio();
+    if (projetoAtivo) await carregarMemoriaFirebase();
+    
+    // Carrega o Estado do KV (Cloudflare)
+    const estadoKV = await carregarEstadoBancada();
+    if (estadoKV) {
+        estadoBancada = estadoKV;
+    }
+
     isMemoryLoaded = true;
     
     // Saudação Contextual com o Estado da Bancada
