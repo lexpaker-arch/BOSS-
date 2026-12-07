@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v9.8)</title>
+<title>BOSS - EXODRIVE (v9.9)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -149,6 +149,31 @@
     .orb-listening { width: 120px; height: 120px; background: #10b981; box-shadow: 0 0 40px #10b981; animation: pulse 1.5s infinite; }
     .orb-thinking { width: 100px; height: 100px; background: #f59e0b; box-shadow: 0 0 30px #f59e0b; border: 4px solid transparent; border-top-color: #fff; animation: spin 1s linear infinite; }
     .orb-speaking { width: 110px; height: 110px; background: var(--accent); box-shadow: 0 0 50px var(--accent); animation: pulse 0.8s infinite; }
+
+    /* MODO PALCO (Protocolo CCXP) */
+    body.modo-palco .sidebar-left,
+    body.modo-palco .sidebar-right,
+    body.modo-palco .header-status .status-box,
+    body.modo-palco #btnConfig { display: none !important; }
+    body.modo-palco .center-area { padding: 20px; }
+    body.modo-palco #chat { max-width: 800px; margin: 0 auto; }
+    body.modo-palco header { justify-content: center; border-bottom: none; background: transparent; }
+    body.modo-palco .active-project-box { display: none; }
+    body.modo-palco .orb-container { opacity: 0.4; }
+    body.modo-palco #hud-diagrama { display: block !important; margin: 0 auto; max-width: 800px; }
+
+    /* TELA TÁTICA (SVG) */
+    #hud-diagrama {
+        display: none;
+        background: rgba(6, 12, 22, 0.95);
+        border: 1px solid #00f0ff;
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 10px;
+        box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+        overflow-x: auto;
+    }
+    #hud-diagrama svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 </style>
 </head>
 <body>
@@ -167,13 +192,14 @@
             <div class="status-box"><div id="statusDot" class="status-dot ok"></div><span id="statusText">ONLINE</span></div>
             <button class="icon-btn" onclick="toggleMute()" id="btnMute" title="Voz">🔊</button>
             <button class="icon-btn" onclick="toggleVoiceMode()" title="Modo Voz (Mãos Livres)">🎧</button>
+            <button class="icon-btn" onclick="toggleModoPalco()" id="btnPalco" title="Modo Palco (Apresentação)">🎭</button>
             
             <!-- SELETOR DE FOCO PARA CELULAR -->
             <select id="projectSelectMobile" class="config-select" style="width: 100px; margin: 0 5px; padding: 2px; font-size: 10px; height: 28px; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--accent);" onchange="mudarProjetoManual(this.value)">
                 <option value="">FOCO...</option>
             </select>
 
-            <button class="icon-btn" onclick="toggleConfig()" title="Configurações">⚙</button>
+            <button class="icon-btn" onclick="toggleConfig()" id="btnConfig" title="Configurações">⚙</button>
         </div>
     </header>
 
@@ -214,6 +240,7 @@
         <div class="center-area">
             <div class="orb-container"><div class="orb"><div class="orb-2"></div><div class="orb-core"></div></div></div>
             <div id="chat"></div>
+            <div id="hud-diagrama"></div>
             
             <footer>
                 <input type="file" id="fileInput" accept="image/*,text/*,.kt,.xml,.gradle,.md,.json" style="display:none" onchange="lerArquivo(event)">
@@ -263,8 +290,8 @@
 
             <label class="config-label">VELOCIDADE: <span id="rateVal" style="color:var(--accent)">1.15</span>x</label>
             <input type="range" id="rateSlider" min="0.7" max="1.6" step="0.05" value="1.15" onchange="mudarRate(this.value)" style="width:100%;">
-            <label class="config-label">TOM: <span id="pitchVal" style="color:var(--accent)">1.05</span></label>
-            <input type="range" id="pitchSlider" min="0.5" max="1.6" step="0.05" value="1.05" onchange="mudarPitch(this.value)" style="width:100%;">
+            <label class="config-label">TOM: <span id="pitchVal" style="color:var(--accent)">1.02</span></label>
+            <input type="range" id="pitchSlider" min="0.5" max="1.6" step="0.05" value="1.02" onchange="mudarPitch(this.value)" style="width:100%;">
             <button class="btn-config-action" onclick="testarVoz()">🔊 TESTAR VOZ</button>
 
             <div class="divider"></div>
@@ -383,15 +410,16 @@ let userRole = localStorage.getItem('boss_role') || 'Patrão';
 let vozAtiva = localStorage.getItem('boss_voice_toggle') !== 'off';
 let vozNome = localStorage.getItem('boss_voice') || '';
 let vozRate = parseFloat(localStorage.getItem('boss_rate')) || 1.15;
-let vozPitch = parseFloat(localStorage.getItem('boss_pitch')) || 1.05;
+let vozPitch = parseFloat(localStorage.getItem('boss_pitch')) || 1.02;
 let temaAtual = localStorage.getItem('boss_theme') || 'theme-cyan';
 let gitUser = localStorage.getItem('boss_git_user') || 'lexpaker-arch';
 let projetoAtivo = localStorage.getItem('boss_active_repo') || '';
 
 let todosOsHistoricos = JSON.parse(localStorage.getItem('boss_historico_full')) || {};
 let historicoCompleto = todosOsHistoricos[projetoAtivo] || [];
-let historicoRecenteNuvem = []; // Buffer de 50 interações
-let dbGlobalMemory = null; // Variável da Memória Global
+let historicoRecenteNuvem = []; 
+let dbGlobalMemory = null; 
+let estadoBancada = null; // NOVO: Estado Ativo
 
 let memoriaDecisoes = JSON.parse(localStorage.getItem('boss_memoria_decisoes')) || [];
 let agendaInterna = JSON.parse(localStorage.getItem('boss_agenda_interna')) || []; 
@@ -499,6 +527,15 @@ async function toggleVoiceMode() {
     }
 }
 
+function toggleModoPalco() {
+    document.body.classList.toggle('modo-palco');
+    const ativo = document.body.classList.contains('modo-palco');
+    addLog(ativo ? "Modo Palco ATIVADO." : "Modo Palco desativado.");
+    if (ativo) {
+        addMsg('boss', `🎭 **MODO PALCO ATIVADO**\n\nPronto para apresentação, Patrão. O que vamos demonstrar?`);
+    }
+}
+
 function updateVoiceOrb(state) {
     const orb = document.getElementById('voiceOrb');
     const text = document.getElementById('voiceStatusText');
@@ -554,7 +591,7 @@ setInterval(() => {
 window.addEventListener('online', () => { document.getElementById('net-dot').className = 'status-dot ok'; document.getElementById('net-text').textContent = 'CONECTADO'; });
 window.addEventListener('offline', () => { document.getElementById('net-dot').className = 'status-dot err'; document.getElementById('net-text').textContent = 'OFFLINE'; });
 
-function mudarTema(tema) { document.body.className = tema; localStorage.setItem('boss_theme', tema); temaAtual = tema; }
+function mudarTema(tema) { document.body.className = tema; if(document.body.classList.contains('modo-palco')) document.body.classList.add('modo-palco'); localStorage.setItem('boss_theme', tema); temaAtual = tema; }
 function toggleConfig() { document.getElementById('configPanel').classList.toggle('open'); }
 function toggleMute() { vozAtiva = !vozAtiva; localStorage.setItem('boss_voice_toggle', vozAtiva ? 'on' : 'off'); atualizarMuteBtn(); if(!vozAtiva) window.speechSynthesis.cancel(); }
 function atualizarMuteBtn() { const btn = document.getElementById('btnMute'); btn.innerHTML = vozAtiva ? '🔊' : '🔇'; btn.style.color = vozAtiva ? 'var(--text-muted)' : '#ef4444'; }
@@ -603,6 +640,15 @@ function apagarMemoria(index) {
 function formatarTexto(texto) {
     let t = escapeHTML(texto); 
     t = t.replace(/\b(Chefe|chefe)\b/g, userRole);
+    
+    // NOVO: Renderização de SVG na Tela Tática
+    const svgRegex = /<svg[\s\S]*?<\/svg>/i;
+    const matchSvg = texto.match(svgRegex);
+    if (matchSvg) {
+        document.getElementById('hud-diagrama').innerHTML = matchSvg[0];
+        document.getElementById('hud-diagrama').style.display = 'block';
+        t = t.replace(/&lt;svg[\s\S]*?&lt;\/svg&gt;/i, '<br><span style="color:var(--accent);font-size:10px;">[Diagrama Técnico exibido na Tela Tática abaixo]</span><br>');
+    }
     
     const codeBlocks = [];
     t = t.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) => {
@@ -661,6 +707,12 @@ function addMsg(tipo, texto, salvar = true, proj = projetoAtivo) {
         salvarHistoricoRecenteNuvem();
         atualizarTelinhaMemoria();
         if (proj === projetoAtivo) atualizarHUD();
+
+        // Auto-salvar estado a cada 6 interações
+        if (historicoRecenteNuvem.length % 6 === 0) {
+            addLog("Auto-salvando estado (6 interações).");
+            forcarSalvarMemoria();
+        }
     }
     return { wrapper: w, div: d };
 }
@@ -668,7 +720,7 @@ function addMsg(tipo, texto, salvar = true, proj = projetoAtivo) {
 async function salvarHistoricoRecenteNuvem() {
     if (!projetoAtivo || !window.db) return;
     try {
-        const repoLimpo = projetoAtivo.split('/').pop(); // LIMPEZA
+        const repoLimpo = projetoAtivo.split('/').pop(); 
         const docRef = window.doc(window.db, "historico", repoLimpo);
         await window.setDoc(docRef, { mensagens: historicoRecenteNuvem }, { merge: true });
     } catch(e) { console.error("Erro ao salvar histórico recente: ", e); }
@@ -709,7 +761,7 @@ async function carregarMemoriaFirebase() {
         addLog(`Buscando memória no Firebase...`);
         isMemoryLoaded = false;
         
-        const repoLimpo = projetoAtivo.split('/').pop(); // LIMPEZA
+        const repoLimpo = projetoAtivo.split('/').pop(); 
 
         // 1. Projeto Atual
         const docRef = window.doc(window.db, "projetos", repoLimpo); 
@@ -731,13 +783,12 @@ async function carregarMemoriaFirebase() {
                 dbGlobalMemory = globalSnap.data();
                 addLog("Memória Global carregada com sucesso.");
             } else {
-                addLog("Documento da memória global (core) não encontrado.");
                 dbGlobalMemory = null;
             }
         } catch (eGlobal) { console.warn("Sem memória global", eGlobal); }
 
         // 3. Histórico Recente
-        const histRef = window.doc(window.db, "historico", repoLimpo); // LIMPEZA
+        const histRef = window.doc(window.db, "historico", repoLimpo); 
         const histSnap = await window.getDoc(histRef);
         if (histSnap.exists() && histSnap.data().mensagens) {
             historicoRecenteNuvem = histSnap.data().mensagens;
@@ -747,6 +798,18 @@ async function carregarMemoriaFirebase() {
             historicoRecenteNuvem = []; 
         }
 
+        // 4. NOVO: Estado Ativo (Onde Paramos)
+        try {
+            const estadoRef = window.doc(window.db, "estado_bancada", repoLimpo);
+            const estadoSnap = await window.getDoc(estadoRef);
+            if (estadoSnap.exists()) {
+                estadoBancada = estadoSnap.data();
+                addLog("Estado da bancada recuperado.");
+            } else {
+                estadoBancada = null;
+            }
+        } catch (eEst) { console.warn("Sem estado de bancada", eEst); }
+
         isMemoryLoaded = true;
     } catch (e) {
         console.error("Erro Firebase: ", e);
@@ -755,12 +818,12 @@ async function carregarMemoriaFirebase() {
     }
 }
 
-async function salvarMemoriaFirebase(resumo, fatosJson) {
+async function salvarMemoriaFirebase(resumo, fatosJson, estadoJson = null) {
     if (!projetoAtivo || !window.db) return;
     try {
         addLog(`Salvando memória no Firebase...`);
         
-        const repoLimpo = projetoAtivo.split('/').pop(); // LIMPEZA
+        const repoLimpo = projetoAtivo.split('/').pop(); 
 
         // 1. Salva no Projeto Atual
         try {
@@ -779,11 +842,10 @@ async function salvarMemoriaFirebase(resumo, fatosJson) {
             dbMemory = { diario_bordo: resumo, fatos_tecnicos: novosFatos };
             addLog(`Memória salva no Projeto!`);
         } catch (eProj) {
-            console.error("Erro ao salvar no projeto (Firebase): ", eProj);
-            addLog("Falha ao salvar no projeto.");
+            console.error("Erro ao salvar no projeto: ", eProj);
         }
         
-        // 2. Salva na Memória Global (Blindado: salva mesmo se o projeto falhar)
+        // 2. Salva na Memória Global (Blindado)
         try {
             const globalRef = window.doc(window.db, "memoria_global", "core");
             await window.setDoc(globalRef, {
@@ -794,8 +856,25 @@ async function salvarMemoriaFirebase(resumo, fatosJson) {
             dbGlobalMemory = { diario_bordo: resumo };
             addLog(`Memória salva na Global!`);
         } catch (eGlobal) {
-            console.error("Erro ao salvar no global (Firebase): ", eGlobal);
-            addLog("Falha ao salvar no global.");
+            console.error("Erro ao salvar no global: ", eGlobal);
+        }
+
+        // 3. NOVO: Salva o Estado da Bancada (Onde Paramos)
+        if (estadoJson) {
+            try {
+                const estadoRef = window.doc(window.db, "estado_bancada", repoLimpo);
+                await window.setDoc(estadoRef, {
+                    projeto_atual: projetoAtivo,
+                    ultimo_passo_concluido: estadoJson.ultimo_passo || "",
+                    pendencias_abertas: estadoJson.pendencias || [],
+                    ultima_interacao: new Date().toISOString()
+                }, { merge: true });
+                
+                estadoBancada = estadoJson;
+                addLog(`Estado da Bancada salvo!`);
+            } catch (eEst) {
+                console.error("Erro ao salvar estado da bancada: ", eEst);
+            }
         }
 
     } catch (e) {
@@ -809,22 +888,28 @@ async function forcarSalvarMemoria() {
     if (histAtual.length < 2) return; 
     try {
         addLog("Resumindo sessão em background...");
-        const prompt = `Resuma a conversa que tivemos hoje em um parágrafo curto e direto. Em seguida, extraia os FATOS TÉCNICOS discutidos em um objeto JSON estrito. Formato da resposta exata:
-RESUMO: [seu resumo aqui]
-JSON: {"fato1": "valor1", "fato2": "valor2"}`;
+        const prompt = `Resuma a conversa que tivemos hoje em um parágrafo curto e direto. Extraia os FATOS TÉCNICOS em JSON. E o ESTADO ATUAL da bancada.
+Formato exato:
+RESUMO: [seu resumo]
+JSON: {"fato1": "valor1"}
+ESTADO: {"ultimo_passo": "...", "pendencias": ["..."]}`;
 
-        const msgs = [ { role: 'system', content: "Você é um sistema que resume conversas e extrai JSON." }, ...histAtual.slice(-15), { role: 'user', content: prompt } ];
+        const msgs = [ { role: 'system', content: "Você é um sistema que resume conversas e extrai JSON e Estado." }, ...histAtual.slice(-15), { role: 'user', content: prompt } ];
         
         const data = await chamarIA(msgs, 0.1);
         const resposta = data.choices?.[0]?.message?.content || "";
         
         const resumoMatch = resposta.match(/RESUMO:\s*([\s\S]*?)(?=JSON:|$)/);
         const jsonMatch = resposta.match(/JSON:\s*(\{[\s\S]*\})/);
+        const estadoMatch = resposta.match(/ESTADO:\s*(\{[\s\S]*\})/);
         
         const resumo = resumoMatch ? resumoMatch[1].trim() : "Sessão de trabalho.";
         let fatos = {};
-        if (jsonMatch) { try { fatos = JSON.parse(jsonMatch[1]); } catch(e) { console.error("Erro no JSON", e); } }
-        await salvarMemoriaFirebase(resumo, fatos);
+        let estado = null;
+        if (jsonMatch) { try { fatos = JSON.parse(jsonMatch[1]); } catch(e) {} }
+        if (estadoMatch) { try { estado = JSON.parse(estadoMatch[1]); } catch(e) {} }
+        
+        await salvarMemoriaFirebase(resumo, fatos, estado);
     } catch(e) { console.error("Falha ao salvar memória: ", e); }
 }
 
@@ -833,7 +918,6 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function buildSystemPrompt(isConversational = false, memoriaRag = "") {
     let memFirebaseStr = "";
     
-    // Injeção da Memória Global
     if (dbGlobalMemory && dbGlobalMemory.diario_bordo) {
         memFirebaseStr += `- DIRETRIZ GLOBAL (Válida para TODOS os projetos): ${dbGlobalMemory.diario_bordo}\n\n`;
     }
@@ -843,10 +927,21 @@ function buildSystemPrompt(isConversational = false, memoriaRag = "") {
         if (dbMemory.fatos_tecnicos) memFirebaseStr += `- Fatos Técnicos (JSON): ${JSON.stringify(dbMemory.fatos_tecnicos)}\n`;
     }
 
+    // NOVO: Estado Ativo no Prompt
+    let estadoStr = "";
+    if (estadoBancada) {
+        estadoStr = `=== ESTADO ATUAL DA BANCADA ===
+Último passo concluído: ${estadoBancada.ultimo_passo_concluido || 'Nenhum'}
+Pendências abertas: ${estadoBancada.pendencias_abertas ? estadoBancada.pendencias_abertas.join(', ') : 'Nenhuma'}
+Continue exatamente de onde paramos, sem enrolação.`;
+    }
+
     const base = `Você é o BOSS, a inteligência de engenharia da EXODRIVE. O usuário é o Patrão. NUNCA o chame de "Chefe".
 
 Você tem acesso aos repositórios do usuário '${gitUser}'. 
 **O PROJETO ATIVO NO MOMENTO É: ${projetoAtivo || 'NENHUM'}**.
+
+${estadoStr}
 
 === MEMÓRIA DE LONGO PRAZO (FIREBASE) ===
 ${memFirebaseStr || 'Nenhuma memória anterior encontrada para este projeto.'}
@@ -863,6 +958,9 @@ Você TEM MEMÓRIA das últimas mensagens (o histórico recente está no seu con
 === REGRA DE EXECUÇÃO (CRÍTICO) ===
 NUNCA peça permissão para usar uma ferramenta. Execute-a imediatamente.
 NUNCA tente ler arquivos binários (.mp4, .png, .zip, .pdf, .apk, .jar). Use [GITHUB_TREE] para confirmar a existência e siga em frente.
+
+=== REGRA DE ARQUIVO (CRÍTICO) ===
+Sempre que o usuário entregar ou mencionar um arquivo importante, salve com a tag [MEMORIA_ADD: nome_arquivo | descricao] para que ele fique nos Fatos Técnicos permanentemente.
 
 === REGRA DE IMAGEM (CRÍTICA) ===
 Trate [ANÁLISE DA IMAGEM] como verdade absoluta sobre a imagem atual. Ignore descrições de imagens passadas.
@@ -886,18 +984,21 @@ Use GITHUB_PATCH com <<<OLD>>>, <<<NEW>>> e feche com <<<END>>>. O trecho OLD de
 10. [AGENDA_DEL: termo]
 11. [WEB_SEARCH: termo]
 12. [WEB_FETCH: url]
-13. [GENERATE_IMAGE: prompt em inglês, super detalhado, estilo, iluminação, resolução] - Gere prompts longos e descritivos em inglês para modelos de imagem.
+13. [GENERATE_IMAGE: prompt em inglês, super detalhado]
 14. [IMAGE_SEARCH: termo]
 15. [VIDEO_SEARCH: termo]
 16. [PROJECT: código_mermaid]
 
-=== FERRAMENTAS AUTOMOTIVAS (NOVAS - USE SÓ SE NECESSÁRIO) ===
-17. [VIN_DECODE: 17_caracteres] - Use SOMENTE se o usuário fornecer um VIN (chassi) de 17 caracteres. Ex: [VIN_DECODE: 9BWCA45U08P123456]
-18. [DTC_LOOKUP: P0420] - Use SOMENTE se o usuário perguntar sobre um código de erro OBD-II específico. Ex: [DTC_LOOKUP: P0420]
+=== DIAGRAMAS ANIMADOS (SVG) ===
+Sempre que explicar um circuito elétrico ou fluxo de sinal, gere um bloco <svg> com animação. Use <animate attributeName="stroke-dashoffset" from="32" to="0" dur="0.7s" repeatCount="indefinite" /> nos fios. Cores: #ff3b3b (+12V), #00f0ff (sinal), #94a3b8 (GND). O SVG será renderizado na Tela Tática.
+Nunca fale o código SVG na resposta.
+
+=== FERRAMENTAS AUTOMOTIVAS (USE SÓ SE NECESSÁRIO) ===
+17. [VIN_DECODE: 17_caracteres]
+18. [DTC_LOOKUP: P0420]
 
 === REGRAS DE VOZ ===
-- Você DEVE terminar a resposta com [VOZ: resumo curto em até 180 caracteres].
-`;
+- Você DEVE terminar a resposta com [VOZ: resumo curto em até 180 caracteres].`;
 
     if (isConversational) return base + `\nSeja solto, use "..." e "Hmm".`;
     return base + `\nSeja técnico e direto ao ponto.`;
@@ -968,7 +1069,6 @@ async function mapearRepositorio() {
         document.getElementById('metric-index-status').style.color = '#10b981';
         atualizarHUD();
         
-        // Popula Seletor da Barra Lateral (PC)
         const select = document.getElementById('projectSelect');
         if(select) {
             select.innerHTML = '<option value="">-- Selecione um Repositório --</option>';
@@ -981,7 +1081,6 @@ async function mapearRepositorio() {
             select.value = projetoAtivo; 
         }
 
-        // Popula Seletor do Cabeçalho (Mobile)
         const selectMobile = document.getElementById('projectSelectMobile');
         if(selectMobile) {
             selectMobile.innerHTML = '<option value="">FOCO...</option>';
@@ -1007,9 +1106,11 @@ function mudarProjetoManual(novoRepo) {
     localStorage.setItem('boss_active_repo', projetoAtivo);
     atualizarDisplayProjeto();
     document.getElementById('chat').innerHTML = ''; 
+    document.getElementById('hud-diagrama').style.display = 'none';
     historicoRecenteNuvem = []; 
     dbMemory = null;
     dbGlobalMemory = null;
+    estadoBancada = null;
     addLog(`Foco alterado manualmente para ${projetoAtivo}`);
     carregarMemoriaFirebase();
     addMsg('boss', `Foco alterado para **${projetoAtivo.split('/')[1]}**. Pronto para trabalhar.`);
@@ -1134,6 +1235,9 @@ function testeDeFumaca() {
         if (html.includes('mudarProjetoManual')) sucessos.push("✅ Seletor Manual OK");
         if (html.includes('memoria_global')) sucessos.push("✅ Memória Global OK");
         if (html.includes('PROMPT DE IMAGEM')) sucessos.push("✅ Prompt de Imagem OK");
+        if (html.includes('hud-diagrama')) sucessos.push("✅ Tela Tática OK");
+        if (html.includes('estado_bancada')) sucessos.push("✅ Estado Ativo OK");
+        if (html.includes('modo-palco')) sucessos.push("✅ Modo Palco OK");
         
         t.wrapper.remove();
         let msgFinal = "📋 **DIAGNÓSTICO**\n\n**OK:**\n" + sucessos.join('\n') + "\n\n**Falhas:**\n" + (erros.length ? erros.join('\n') : 'Nenhuma.');
@@ -1148,7 +1252,6 @@ async function enviar() {
     const texto = input.value.trim();
     if (!texto && !imagemAnexadaBase64 && !arquivoAnexado) return;
 
-    // CORREÇÃO: Sanitiza o nome do projeto para o Firebase
     if (projetoAtivo) projetoAtivo = projetoAtivo.split('/').filter(Boolean).slice(0, 2).join('/');
 
     if (!isMemoryLoaded && projetoDaVez) {
@@ -1188,7 +1291,7 @@ async function enviar() {
         const memoriaRag = buscarMemoriaAntiga(texto, projetoDaVez);
         const isConversational = ['acha', 'pensa', 'opinião'].some(p => texto.toLowerCase().includes(p));
         
-        let msgs = [{ role: 'system', content: buildSystemPrompt(isConversational, memoriaRag) }, ...historicoRecenteNuvem.slice(-15)]; // AUMENTADO PARA 15
+        let msgs = [{ role: 'system', content: buildSystemPrompt(isConversational, memoriaRag) }, ...historicoRecenteNuvem.slice(-15)]; 
         if (userContent) msgs.push({ role: 'user', content: userContent });
 
         let continuar = true, tentativas = 0, respostaFinal = "";
@@ -1434,25 +1537,52 @@ function salvarAnotacao() { const cv = document.getElementById('drawCanvas'); im
 
 async function falarTexto(texto) {
     if (!vozAtiva || !texto || !texto.trim()) return;
-    let limpo = texto.replace(/\[.*?\]/g, '').replace(/[*_~`#]/g, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/\n/g, ' ').trim();
+
+    // Limpeza total do texto: remove tags, markdown, setas, emojis e pontuação de leitura
+    let limpo = texto
+        .replace(/\[.*?\]/g, '') 
+        .replace(/[*_~`#|>]/g, '') 
+        .replace(/[\u{1F300}-\u{1FAFF}]/gu, '') 
+        .replace(/[•●○◯→←↑↓↗↘↖↙]/g, '') 
+        .replace(/[\(\)\[\]\{\}]/g, '') 
+        .replace(/\n+/g, '. ') 
+        .replace(/\s+/g, ' ') 
+        .trim();
+
     if (!limpo) return;
+
     if (isVoiceModeActive) updateVoiceOrb('speaking');
     if (reconhecimento) { try { reconhecimento.abort(); } catch(e){} }
+
     try {
+        // 1. Tenta o Render (Antônio)
         const response = await fetch(TTS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: limpo }) });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (!data.audio_base64) throw new Error("Sem áudio");
+        
         const audio = new Audio(`data:audio/mp3;base64,${data.audio_base64}`);
         currentAudioObj = audio;
         audio.onended = () => { currentAudioObj = null; if (isVoiceModeActive) { updateVoiceOrb('listening'); iniciarEscuta(); } };
         audio.play();
     } catch (error) {
+        // 2. FALLBACK: Se o Render falhar, usa as vozes neurais do navegador
+        console.warn("Render falhou. Usando fallback de voz neural.");
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(limpo);
-            u.lang = 'pt-BR'; u.rate = vozRate; u.pitch = vozPitch;
-            if (vozNome) { const v = window.speechSynthesis.getVoices().find(x => x.name === vozNome); if(v) u.voice = v; } 
+            const vozes = window.speechSynthesis.getVoices();
+            
+            const vozNeural = 
+                vozes.find(v => v.name.includes('Francisca') && v.name.includes('Natural')) ||
+                vozes.find(v => v.name.includes('Thalita') && v.name.includes('Natural')) ||
+                vozes.find(v => v.lang === 'pt-BR' && (v.name.includes('network') || v.name.includes('Google'))) ||
+                vozes.find(v => v.lang.includes('pt-BR'));
+
+            if (vozNeural) u.voice = vozNeural;
+            u.lang = 'pt-BR'; 
+            u.rate = 1.15; 
+            u.pitch = 1.02; 
             u.onend = () => { if (isVoiceModeActive) { updateVoiceOrb('listening'); iniciarEscuta(); } };
             window.speechSynthesis.speak(u);
         }
@@ -1504,11 +1634,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     await Promise.all([pRepos, pMemoria]);
     isMemoryLoaded = true;
     
-    const histAtual = todosOsHistoricos[projetoAtivo] || [];
-    if (histAtual.length === 0 && !dbMemory) {
-        const nomeProjeto = projetoAtivo ? (projetoAtivo.split('/')[1] || projetoAtivo) : 'Atual';
-        addMsg('boss', `Bom dia, Patrão. Sincronização concluída. Sem memória no Firebase para **${nomeProjeto}**. Como vamos começar?`);
-        falarTexto("Sistemas online. Memória vazia para este projeto. Qual o contexto inicial?");
+    // Saudação Contextual com o Estado da Bancada
+    if (estadoBancada && estadoBancada.ultimo_passo_concluido) {
+        setTimeout(() => {
+            addMsg('boss', `Bom dia, Patrão. Na escuta. \n\nDa última vez, paramos em: **${estadoBancada.ultimo_passo_concluido}**.\nPendências: ${estadoBancada.pendencias_abertas ? estadoBancada.pendencias_abertas.join(', ') : 'Nenhuma'}.\n\nVamos continuar?`);
+            falarTexto(`Bom dia, Patrão. Continuamos de onde paramos: ${estadoBancada.ultimo_passo_concluido}`);
+        }, 1500);
+    } else {
+        const histAtual = todosOsHistoricos[projetoAtivo] || [];
+        if (histAtual.length === 0 && !dbMemory) {
+            const nomeProjeto = projetoAtivo ? (projetoAtivo.split('/')[1] || projetoAtivo) : 'Atual';
+            addMsg('boss', `Bom dia, Patrão. Sincronização concluída. Sem memória no Firebase para **${nomeProjeto}**. Como vamos começar?`);
+            falarTexto("Sistemas online. Memória vazia para este projeto. Qual o contexto inicial?");
+        }
     }
 });
 </script>
