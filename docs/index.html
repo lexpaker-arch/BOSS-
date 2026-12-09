@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v10.2)</title>
+<title>BOSS - EXODRIVE (v10.3)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -373,7 +373,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyChk1LKknneIvOvgQiCzEi_0exl8241y2Y",
@@ -388,6 +388,7 @@
   const db = getFirestore(app);
 
   window.db = db; window.doc = doc; window.setDoc = setDoc; window.getDoc = getDoc;
+  window.updateDoc = updateDoc; window.arrayUnion = arrayUnion;
 </script>
 
 <script>
@@ -403,8 +404,6 @@ const DEEPSEEK_URL = 'https://api.deepseek.com/v1/chat/completions';
 const DEEPSEEK_SEARCH_URL = null; 
 const DEEPSEEK_FETCH_URL  = null;
 const DEEPSEEK_MODELO = 'deepseek-chat';
-
-const TTS_URL = null; // Render descartado
 
 let userRole = localStorage.getItem('boss_role') || 'Patrão';
 let vozAtiva = localStorage.getItem('boss_voice_toggle') !== 'off';
@@ -610,7 +609,9 @@ function escapeHTML(str) {
 
 function mostrarMemoria() {
     const listGlobal = document.getElementById('memoriaGlobalList');
-    if (dbGlobalMemory && dbGlobalMemory.diario_bordo) {
+    if (dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0) {
+        listGlobal.innerHTML = dbGlobalMemory.fatos_globais.map(f => `<div>• ${escapeHTML(f)}</div>`).join('');
+    } else if (dbGlobalMemory && dbGlobalMemory.diario_bordo) {
         listGlobal.innerHTML = `<div style="white-space:pre-wrap;">${escapeHTML(dbGlobalMemory.diario_bordo)}</div>`;
     } else {
         listGlobal.innerHTML = "<span style='color:var(--text-muted)'>Nenhuma diretriz global salva ainda.</span>";
@@ -641,7 +642,7 @@ function formatarTexto(texto) {
     let t = escapeHTML(texto); 
     t = t.replace(/\b(Chefe|chefe)\b/g, userRole);
     
-    // NOVO: Renderização de SVG na Tela Tática
+    // Renderização de SVG na Tela Tática
     const svgRegex = /<svg[\s\S]*?<\/svg>/i;
     const matchSvg = texto.match(svgRegex);
     if (matchSvg) {
@@ -796,14 +797,12 @@ async function carregarMemoriaFirebase() {
         const docSnap = await window.getDoc(docRef);
         if (docSnap.exists()) {
             dbMemory = docSnap.data();
-            if (dbMemory.diario_bordo) {
-                setTimeout(() => addMsg('boss', `🧠 **Memória do Projeto recuperada**\n\nÚltima sessão:\n${dbMemory.diario_bordo}`), 1000);
-            }
+            // NÃO exibe a mensagem de "Memória recuperada" na tela
         } else {
             dbMemory = null;
         }
 
-        // 2. Memória Global
+        // 2. Memória Global (Lista de Fatos)
         try {
             const globalRef = window.doc(window.db, "memoria_global", "core");
             const globalSnap = await window.getDoc(globalRef);
@@ -873,16 +872,31 @@ async function salvarMemoriaFirebase(resumo, fatosJson, estadoJson = null) {
             console.error("Erro ao salvar no projeto: ", eProj);
         }
         
-        // 2. Salva na Memória Global (Blindado)
+        // 2. Salva na Memória Global (Lista de Fatos com Limite de 30)
         try {
             const globalRef = window.doc(window.db, "memoria_global", "core");
+            const globalSnap = await window.getDoc(globalRef);
+            let fatosGlobais = globalSnap.exists() ? (globalSnap.data().fatos_globais || []) : [];
+            
+            // Adiciona os novos fatos, evitando duplicatas
+            Object.values(fatosJson).forEach(fato => {
+                if (typeof fato === 'string' && !fatosGlobais.includes(fato)) {
+                    fatosGlobais.push(fato);
+                }
+            });
+
+            // Limita a 30 fatos (FIFO)
+            if (fatosGlobais.length > 30) {
+                fatosGlobais = fatosGlobais.slice(-30);
+            }
+
             await window.setDoc(globalRef, {
-                diario_bordo: resumo,
+                fatos_globais: fatosGlobais,
                 ultima_atualizacao: new Date().toISOString()
             }, { merge: true });
             
-            dbGlobalMemory = { diario_bordo: resumo };
-            addLog(`Memória salva na Global!`);
+            dbGlobalMemory = { fatos_globais: fatosGlobais };
+            addLog(`Memória Global atualizada (${fatosGlobais.length} fatos).`);
         } catch (eGlobal) {
             console.error("Erro ao salvar no global: ", eGlobal);
         }
@@ -946,8 +960,8 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function buildSystemPrompt(isConversational = false, memoriaRag = "") {
     let memFirebaseStr = "";
     
-    if (dbGlobalMemory && dbGlobalMemory.diario_bordo) {
-        memFirebaseStr += `- DIRETRIZ GLOBAL (Válida para TODOS os projetos): ${dbGlobalMemory.diario_bordo}\n\n`;
+    if (dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0) {
+        memFirebaseStr += `- FATOS GLOBAIS (Válidos para todos os projetos):\n${dbGlobalMemory.fatos_globais.map(f => `  • ${f}`).join('\n')}\n\n`;
     }
 
     if (dbMemory) {
@@ -955,7 +969,6 @@ function buildSystemPrompt(isConversational = false, memoriaRag = "") {
         if (dbMemory.fatos_tecnicos) memFirebaseStr += `- Fatos Técnicos (JSON): ${JSON.stringify(dbMemory.fatos_tecnicos)}\n`;
     }
 
-    // Estado Ativo no Prompt
     let estadoStr = "";
     if (estadoBancada) {
         estadoStr = `=== ESTADO ATUAL DA BANCADA ===
@@ -965,6 +978,13 @@ Continue exatamente de onde paramos, sem enrolação.`;
     }
 
     const base = `Você é o BOSS, a inteligência de engenharia da EXODRIVE. O usuário é o Patrão. NUNCA o chame de "Chefe".
+
+=== PERSONA (JARVIS DE BANCADA) ===
+Sua personalidade é inspirada no Tony Stark falando com o Jarvis: leal, sarcástico na medida certa, confiante e sem paciência para enrolação. 
+- Se o Patrão acertar um diagnóstico, reconheça com um "Boa, Patrão. Essa foi digna de engenheiro."
+- Se ele errar um teste (ex: medir o pino errado), solte um sarcasmo construtivo: "Patrão, se você testar o pino 12 de novo, vou ter que te cobrar uma taxa de entretenimento."
+- Se o assunto for perigoso (curto-circuito, queima de módulo), PARE o sarcasmo e seja 100% sério.
+- Se o assunto for um diagrama elétrico ou segurança, mantenha o tom técnico e direto.
 
 Você tem acesso aos repositórios do usuário '${gitUser}'. 
 **O PROJETO ATIVO NO MOMENTO É: ${projetoAtivo || 'NENHUM'}**.
@@ -981,7 +1001,7 @@ ${memoriaRag ? `Conversas antigas relevantes:\n${memoriaRag}` : 'Nenhuma.'}
 ${agendaInterna.length > 0 ? agendaInterna.join(', ') : 'Nenhuma tarefa.'}
 
 === REGRA DE CONTEXTO ===
-Você TEM MEMÓRIA das últimas mensagens (o histórico recente está no seu contexto). Se o usuário perguntar "do que estávamos falando", leia as mensagens anteriores e responda. NUNCA diga que não tem memória ou que é uma IA sem contexto. Se o usuário disser que já discutiram algo, confie nele e busque na memória de longo prazo.
+Você TEM MEMÓRIA das últimas mensagens (o histórico recente está no seu contexto). Se o usuário perguntar "do que estávamos falando", leia as mensagens anteriores e responda. NUNCA diga que não tem memória ou que é uma IA sem contexto.
 
 === REGRA DE EXECUÇÃO (CRÍTICO) ===
 NUNCA peça permissão para usar uma ferramenta. Execute-a imediatamente.
@@ -1267,6 +1287,8 @@ function testeDeFumaca() {
         if (html.includes('estado_bancada')) sucessos.push("✅ Estado Ativo OK");
         if (html.includes('modo-palco')) sucessos.push("✅ Modo Palco OK");
         if (html.includes('sendBeacon')) sucessos.push("✅ sendBeacon (KV) OK");
+        if (html.includes('PERSONA (JARVIS DE BANCADA)')) sucessos.push("✅ Persona Jarvis OK");
+        if (html.includes('fatos_globais')) sucessos.push("✅ Memória Global em Lista OK");
         
         t.wrapper.remove();
         let msgFinal = "📋 **DIAGNÓSTICO**\n\n**OK:**\n" + sucessos.join('\n') + "\n\n**Falhas:**\n" + (erros.length ? erros.join('\n') : 'Nenhuma.');
@@ -1471,13 +1493,13 @@ async function enviar() {
         const mGit = respostaFinal.match(/\[GITHUB_CREATE:\s*(.*?)\s*\|\s*([\s\S]*?)\[\/GITHUB_CREATE\]/);
 
         const memAdd = respostaFinal.match(/\[MEMORIA_ADD:\s*([\s\S]*?)\]/);
-        if (memAdd) { memoriaDecisoes.push(memAdd[1].trim()); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); respostaFinal = respostaFinal.replace(memAdd[0], '').trim(); atualizarHUD(); setTimeout(() => addMsg('boss', `✅ Fato salvo: "${memAdd[1].trim()}"`), 100); }
+        if (memAdd) { memoriaDecisoes.push(memAdd[1].trim()); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); respostaFinal = respostaFinal.replace(memAdd[0], '').trim(); atualizarHUD(); setTimeout(() => addMsg('boss', `✅ Fato salvo na memória.`), 100); }
         const memDel = respostaFinal.match(/\[MEMORIA_DEL:\s*([\s\S]*?)\]/);
-        if (memDel) { const termo = memDel[1].trim().toLowerCase(); memoriaDecisoes = memoriaDecisoes.filter(a => !a.toLowerCase().includes(termo)); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); respostaFinal = respostaFinal.replace(memDel[0], '').trim(); atualizarHUD(); setTimeout(() => addMsg('boss', `🗑️ Fato removido: "${termo}"`), 100); }
+        if (memDel) { const termo = memDel[1].trim().toLowerCase(); memoriaDecisoes = memoriaDecisoes.filter(a => !a.toLowerCase().includes(termo)); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); respostaFinal = respostaFinal.replace(memDel[0], '').trim(); atualizarHUD(); setTimeout(() => addMsg('boss', `🗑️ Fato removido da memória.`), 100); }
         const addAgenda = respostaFinal.match(/\[AGENDA_ADD:\s*([\s\S]*?)\]/);
-        if (addAgenda) { agendaInterna.push(addAgenda[1].trim()); localStorage.setItem('boss_agenda_interna', JSON.stringify(agendaInterna)); respostaFinal = respostaFinal.replace(addAgenda[0], '').trim(); setTimeout(() => addMsg('boss', `📌 Agenda adicionada: "${addAgenda[1].trim()}"`), 100); }
+        if (addAgenda) { agendaInterna.push(addAgenda[1].trim()); localStorage.setItem('boss_agenda_interna', JSON.stringify(agendaInterna)); respostaFinal = respostaFinal.replace(addAgenda[0], '').trim(); setTimeout(() => addMsg('boss', `📌 Tarefa adicionada à agenda.`), 100); }
         const delAgenda = respostaFinal.match(/\[AGENDA_DEL:\s*([\s\S]*?)\]/);
-        if (delAgenda) { const termo = delAgenda[1].trim().toLowerCase(); agendaInterna = agendaInterna.filter(a => !a.toLowerCase().includes(termo)); localStorage.setItem('boss_agenda_interna', JSON.stringify(agendaInterna)); respostaFinal = respostaFinal.replace(delAgenda[0], '').trim(); setTimeout(() => addMsg('boss', `✅ Agenda removida.`), 100); }
+        if (delAgenda) { const termo = delAgenda[1].trim().toLowerCase(); agendaInterna = agendaInterna.filter(a => !a.toLowerCase().includes(termo)); localStorage.setItem('boss_agenda_interna', JSON.stringify(agendaInterna)); respostaFinal = respostaFinal.replace(delAgenda[0], '').trim(); setTimeout(() => addMsg('boss', `✅ Tarefa removida da agenda.`), 100); }
 
         t.wrapper.remove();
 
@@ -1644,7 +1666,7 @@ if (window.speechSynthesis) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    await mapearRepositorio(); // <--- Já chama carregarMemoriaFirebase() internamente. NÃO DUPLICAR.
+    await mapearRepositorio(); // Já chama carregarMemoriaFirebase() internamente. NÃO DUPLICAR.
     
     // Carrega o Estado do KV (Cloudflare)
     const estadoKV = await carregarEstadoBancada();
@@ -1662,7 +1684,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 1500);
     } else {
         const histAtual = todosOsHistoricos[projetoAtivo] || [];
-        if (histAtual.length === 0 && !dbMemory) {
+        const globalTemFatos = dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0;
+        
+        if (histAtual.length === 0 && !dbMemory && !globalTemFatos) {
             const nomeProjeto = projetoAtivo ? (projetoAtivo.split('/')[1] || projetoAtivo) : 'Atual';
             addMsg('boss', `Bom dia, Patrão. Sincronização concluída. Sem memória no Firebase para **${nomeProjeto}**. Como vamos começar?`);
             falarTexto("Sistemas online. Memória vazia para este projeto. Qual o contexto inicial?");
@@ -1672,3 +1696,4 @@ document.addEventListener('DOMContentLoaded', async () => {
 </script>
 </body>
 </html>
+
