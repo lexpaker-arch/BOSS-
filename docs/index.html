@@ -3,407 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v10.3)</title>
+<title>BOSS - EXODRIVE (v10.4)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-    :root {
-        --font-mono: 'JetBrains Mono', monospace;
-        --font-ui: 'Rajdhani', sans-serif;
-        --bg-dark: #05070A; --panel-bg: #0D1117; --border-color: #1e293b;
-        --accent: #00FFCC; --text-main: #E8EDF2; --text-muted: #6A7A8A;
-        --orb-color: #00FFCC; --radius: 4px;
-    }
+    :root { --font-mono: 'JetBrains Mono', monospace; --font-ui: 'Rajdhani', sans-serif; --bg-dark: #05070A; --panel-bg: #0D1117; --border-color: #1e293b; --accent: #00FFCC; --text-main: #E8EDF2; --text-muted: #6A7A8A; --orb-color: #00FFCC; --radius: 4px; }
     body.theme-stealth { --bg-dark: #0a0a0a; --panel-bg: #0d0d0d; --border-color: #2a2a2a; --accent: #d97706; --text-main: #a3a3a3; --text-muted: #525252; --orb-color: #d97706; --radius: 0px; }
-    body.theme-stealth .msg { border-left-width: 4px; }
-    body.theme-stealth .widget { border-width: 2px; border-style: dashed; }
+    body.theme-stealth .msg { border-left-width: 4px; } body.theme-stealth .widget { border-width: 2px; border-style: dashed; }
     body.theme-red { --bg-dark: #0a0505; --panel-bg: #140808; --border-color: #3b1111; --accent: #ef4444; --text-main: #fca5a5; --text-muted: #7f1d1d; --orb-color: #ef4444; --radius: 4px; }
     body.theme-amber { --bg-dark: #0a0805; --panel-bg: #14100a; --border-color: #3b2a11; --accent: #f59e0b; --text-main: #fcd34d; --text-muted: #78350f; --orb-color: #f59e0b; --radius: 8px; }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg-dark); color: var(--text-main); font-family: var(--font-mono); height: 100dvh; display: flex; justify-content: center; align-items: center; overflow: hidden; transition: background 0.3s, color 0.3s; }
     .hud-container { width: 100vw; height: 100dvh; background: var(--panel-bg); display: flex; flex-direction: column; position: relative; border: 1px solid var(--border-color); transition: 0.3s; }
     @media (min-width: 900px) { .hud-container { width: 98vw; height: 96dvh; border-radius: var(--radius); } }
-
     header { padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); background: var(--bg-dark); flex-shrink: 0; z-index: 10; }
-    .logo-area { display: flex; flex-direction: column; }
-    .logo-title { color: var(--text-main); font-size: 14px; font-weight: 700; letter-spacing: 2px; }
-    .logo-sub { color: var(--text-muted); font-size: 9px; letter-spacing: 1px; display: none; }
-    @media(min-width: 768px) { .logo-sub { display: block; } }
-    
-    .active-project-box { position: absolute; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: 11px; background: rgba(0,255,204,0.1); border: 1px solid var(--accent); padding: 4px 12px; border-radius: 20px; display: flex; align-items: center; gap: 8px; }
-    .active-project-box span { color: var(--text-muted); }
-    .active-project-box b { color: var(--accent); text-transform: uppercase; }
-    @media(max-width: 600px) { .active-project-box { display: none; } }
-
-    .header-status { display: flex; align-items: center; gap: 8px; font-size: 11px; margin-left: auto; }
-    .status-box { display: flex; align-items: center; gap: 6px; display: none; }
-    @media(min-width: 768px) { .status-box { display: flex; } }
-    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #555; }
-    .status-dot.ok { background: var(--accent); box-shadow: 0 0 5px var(--accent); }
-    .status-dot.warn { background: #f59e0b; box-shadow: 0 0 5px #f59e0b; }
-    .status-dot.err { background: #ef4444; box-shadow: 0 0 5px #ef4444; }
-    .icon-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 6px 10px; border-radius: var(--radius); cursor: pointer; transition: 0.2s; font-family: var(--font-mono); font-size: 11px; display: flex; align-items: center; gap: 5px; }
-    .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
-
+    .logo-area { display: flex; flex-direction: column; } .logo-title { color: var(--text-main); font-size: 14px; font-weight: 700; letter-spacing: 2px; } .logo-sub { color: var(--text-muted); font-size: 9px; letter-spacing: 1px; display: none; } @media(min-width: 768px) { .logo-sub { display: block; } }
+    .active-project-box { position: absolute; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: 11px; background: rgba(0,255,204,0.1); border: 1px solid var(--accent); padding: 4px 12px; border-radius: 20px; display: flex; align-items: center; gap: 8px; } .active-project-box span { color: var(--text-muted); } .active-project-box b { color: var(--accent); text-transform: uppercase; } @media(max-width: 600px) { .active-project-box { display: none; } }
+    .header-status { display: flex; align-items: center; gap: 8px; font-size: 11px; margin-left: auto; } .status-box { display: flex; align-items: center; gap: 6px; display: none; } @media(min-width: 768px) { .status-box { display: flex; } }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #555; } .status-dot.ok { background: var(--accent); box-shadow: 0 0 5px var(--accent); } .status-dot.warn { background: #f59e0b; box-shadow: 0 0 5px #f59e0b; } .status-dot.err { background: #ef4444; box-shadow: 0 0 5px #ef4444; }
+    .icon-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 6px 10px; border-radius: var(--radius); cursor: pointer; transition: 0.2s; font-family: var(--font-mono); font-size: 11px; display: flex; align-items: center; gap: 5px; } .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
     main { flex: 1; display: flex; overflow: hidden; position: relative; }
-    .sidebar-left { width: 260px; border-right: 1px solid var(--border-color); padding: 15px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; background: var(--panel-bg); flex-shrink: 0; }
-    @media (max-width: 1024px) { .sidebar-left { display: none; } }
-    
-    .widget { border: 1px solid var(--border-color); padding: 12px; border-radius: var(--radius); background: var(--bg-dark); }
-    .widget-title { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; letter-spacing: 1px; }
-    .widget-val { font-size: 16px; color: var(--accent); font-weight: bold; }
-    .widget-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: flex; justify-content: space-between; }
+    .sidebar-left { width: 260px; border-right: 1px solid var(--border-color); padding: 15px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; background: var(--panel-bg); flex-shrink: 0; } @media (max-width: 1024px) { .sidebar-left { display: none; } }
+    .widget { border: 1px solid var(--border-color); padding: 12px; border-radius: var(--radius); background: var(--bg-dark); } .widget-title { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; letter-spacing: 1px; } .widget-val { font-size: 16px; color: var(--accent); font-weight: bold; } .widget-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: flex; justify-content: space-between; }
     .log-line { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
-    
     #memoria-recente { font-size: 11px; color: var(--text-muted); line-height: 1.4; display: flex; flex-direction: column; gap: 4px; height: 65px; overflow: hidden; }
-
     .center-area { flex: 1; display: flex; flex-direction: column; position: relative; background: radial-gradient(circle at center, rgba(255,255,255,0.03) 0%, var(--bg-dark) 100%); min-width: 0; }
-    
     .orb-container { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); z-index: 0; opacity: 0.15; pointer-events: none; display: flex; justify-content: center; align-items: center; }
-    .orb { width: 250px; height: 250px; border-radius: 50%; border: 1px dashed var(--orb-color); display: flex; justify-content: center; align-items: center; animation: spin 30s linear infinite; transition: 0.3s; }
-    .orb-2 { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--orb-color); border-top-color: transparent; border-bottom-color: transparent; animation: spin 10s linear infinite reverse; }
-    .orb-core { width: 60px; height: 60px; background: var(--orb-color); border-radius: 50%; filter: blur(20px); animation: pulse 2s ease-in-out infinite; transition: 0.3s; }
-    @keyframes spin { 100% { transform: rotate(360deg); } }
-    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 1; } }
-
+    .orb { width: 250px; height: 250px; border-radius: 50%; border: 1px dashed var(--orb-color); display: flex; justify-content: center; align-items: center; animation: spin 30s linear infinite; transition: 0.3s; } .orb-2 { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--orb-color); border-top-color: transparent; border-bottom-color: transparent; animation: spin 10s linear infinite reverse; } .orb-core { width: 60px; height: 60px; background: var(--orb-color); border-radius: 50%; filter: blur(20px); animation: pulse 2s ease-in-out infinite; transition: 0.3s; }
+    @keyframes spin { 100% { transform: rotate(360deg); } } @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 1; } }
     #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; z-index: 1; scroll-behavior: smooth; }
-    
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    .msg-wrapper { display: flex; flex-direction: column; width: 100%; animation: fadeIn 0.3s ease-out forwards; }
-    
-    .msg { font-size: 13px; line-height: 1.6; max-width: 90%; padding: 10px; border-left: 2px solid transparent; border-radius: 0 var(--radius) var(--radius) 0; }
-    .msg.user { border-left: none; border-right: 2px solid var(--text-muted); color: var(--text-muted); background: rgba(255,255,255,0.02); align-self: flex-end; margin-left: auto; border-radius: var(--radius) 0 0 var(--radius); text-align: right; }
-    .msg.boss { border-left-color: var(--accent); color: var(--text-main); background: rgba(255, 255, 255, 0.03); align-self: flex-start; }
-    .msg.boss::before { content: "SYS > "; color: var(--accent); font-weight: bold; }
-    .msg.user::before { content: "USR > "; color: var(--text-muted); font-weight: bold; }
-    .msg.thinking { color: var(--accent); font-style: italic; border-left-color: var(--accent); opacity: 0.7; align-self: flex-start; }
-    .msg.error { border-left-color: #ef4444; color: #fca5a5; background: rgba(239,68,68,0.1); align-self: flex-start; }
-    
-    .feedback-box { display: flex; gap: 5px; margin-top: 5px; margin-left: 10px; opacity: 0.3; transition: 0.2s; }
-    .msg-wrapper:hover .feedback-box { opacity: 1; }
-    .btn-feedback { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 2px 8px; border-radius: 4px; font-size: 10px; cursor: pointer; transition: 0.2s; }
-    .btn-feedback:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-feedback.bad:hover { border-color: #ef4444; color: #ef4444; }
-
-    .msg-img { max-width: 100%; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 10px; display: block; }
-    .video-container { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; margin-top: 10px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); }
-    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-    
-    .mermaid-container { background: var(--bg-dark); padding: 15px; border-radius: 6px; border: 1px solid var(--accent); margin-top: 10px; text-align: center; overflow-x: auto; min-height: 100px; display: flex; justify-content: center; align-items: center; }
-    .mermaid-container svg { max-width: 100%; height: auto; }
-
-    pre { background: #0d1117; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 10px; overflow-x: auto; margin: 10px 0; white-space: pre-wrap; word-break: break-all; }
-    pre code { font-family: var(--font-mono); font-size: 12px; }
-
-    .diff-view { font-family: var(--font-mono); font-size: 12px; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 4px; max-height: 300px; overflow-y: auto; padding: 10px; width: 100%; text-align: left;}
-    .diff-line { white-space: pre-wrap; padding: 2px 4px; border-radius: 2px; }
-    .diff-line.add { background: rgba(39,174,96,0.15); color: #27AE60; }
-    .diff-line.del { background: rgba(231,76,60,0.15); color: #E74C3C; }
-    .diff-line.same { color: #8A9AAA; }
-
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } } .msg-wrapper { display: flex; flex-direction: column; width: 100%; animation: fadeIn 0.3s ease-out forwards; }
+    .msg { font-size: 13px; line-height: 1.6; max-width: 90%; padding: 10px; border-left: 2px solid transparent; border-radius: 0 var(--radius) var(--radius) 0; } .msg.user { border-left: none; border-right: 2px solid var(--text-muted); color: var(--text-muted); background: rgba(255,255,255,0.02); align-self: flex-end; margin-left: auto; border-radius: var(--radius) 0 0 var(--radius); text-align: right; } .msg.boss { border-left-color: var(--accent); color: var(--text-main); background: rgba(255, 255, 255, 0.03); align-self: flex-start; }
+    .msg.boss::before { content: "SYS > "; color: var(--accent); font-weight: bold; } .msg.user::before { content: "USR > "; color: var(--text-muted); font-weight: bold; } .msg.thinking { color: var(--accent); font-style: italic; border-left-color: var(--accent); opacity: 0.7; align-self: flex-start; } .msg.error { border-left-color: #ef4444; color: #fca5a5; background: rgba(239,68,68,0.1); align-self: flex-start; }
+    .feedback-box { display: flex; gap: 5px; margin-top: 5px; margin-left: 10px; opacity: 0.3; transition: 0.2s; } .msg-wrapper:hover .feedback-box { opacity: 1; } .btn-feedback { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 2px 8px; border-radius: 4px; font-size: 10px; cursor: pointer; transition: 0.2s; } .btn-feedback:hover { border-color: var(--accent); color: var(--accent); } .btn-feedback.bad:hover { border-color: #ef4444; color: #ef4444; }
+    .msg-img { max-width: 100%; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 10px; display: block; } .video-container { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; margin-top: 10px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); } .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .mermaid-container { background: var(--bg-dark); padding: 15px; border-radius: 6px; border: 1px solid var(--accent); margin-top: 10px; text-align: center; overflow-x: auto; min-height: 100px; display: flex; justify-content: center; align-items: center; } .mermaid-container svg { max-width: 100%; height: auto; }
+    pre { background: #0d1117; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 10px; overflow-x: auto; margin: 10px 0; white-space: pre-wrap; word-break: break-all; } pre code { font-family: var(--font-mono); font-size: 12px; }
+    .diff-view { font-family: var(--font-mono); font-size: 12px; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 4px; max-height: 300px; overflow-y: auto; padding: 10px; width: 100%; text-align: left;} .diff-line { white-space: pre-wrap; padding: 2px 4px; border-radius: 2px; } .diff-line.add { background: rgba(39,174,96,0.15); color: #27AE60; } .diff-line.del { background: rgba(231,76,60,0.15); color: #E74C3C; } .diff-line.same { color: #8A9AAA; }
     footer { padding: 10px 15px; border-top: 1px solid var(--border-color); background: var(--bg-dark); display: flex; gap: 8px; align-items: flex-end; z-index: 10; flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom, 10px); }
-    .cmd-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); width: 36px; height: 36px; border-radius: var(--radius); display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 16px; transition: 0.2s; flex-shrink: 0; margin-bottom: 2px;}
-    .cmd-btn:hover { border-color: var(--accent); color: var(--accent); }
-    
-    #input { flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border-color); color: var(--accent); padding: 8px; font-family: var(--font-mono); font-size: 13px; outline: none; transition: 0.3s; min-width: 0; resize: none; max-height: 120px; overflow-y: auto; line-height: 1.4; }
-    #input:focus { border-bottom-color: var(--accent); }
-    
-    .btn-send { background: var(--accent); color: var(--bg-dark); border: none; padding: 0 15px; height: 36px; border-radius: var(--radius); font-family: var(--font-ui); font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s; flex-shrink: 0; margin-bottom: 2px;}
-    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .sidebar-right { width: 300px; border-left: 1px solid var(--border-color); padding: 20px; display: none; flex-direction: column; gap: 10px; background: var(--bg-dark); overflow-y: auto; flex-shrink: 0; }
-    .sidebar-right.open { display: flex; }
-    @media (max-width: 1024px) { .sidebar-right { position: absolute; right: 0; top: 0; bottom: 0; z-index: 100; box-shadow: -10px 0 20px rgba(0,0,0,0.8); width: 80%; max-width: 320px; } }
-    .config-label { font-size: 10px; color: var(--text-muted); margin-top: 10px; margin-bottom: 5px; letter-spacing: 1px; }
-    .config-select, .config-input { width: 100%; background: var(--panel-bg); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; outline: none; margin-bottom: 5px; }
-    .config-input:focus { border-color: var(--accent); }
-    .btn-config-action { width: 100%; background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 10px; border-radius: var(--radius); cursor: pointer; font-family: var(--font-mono); font-size: 11px; margin-top: 5px; transition: 0.2s; }
-    .btn-config-action:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-danger { border-color: #7f1d1d; color: #ef4444; }
-    .btn-danger:hover { background: #7f1d1d; color: #fff; border-color: #7f1d1d; }
-    .btn-test { border-color: #3b82f6; color: #60a5fa; }
-    .btn-test:hover { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
-    .divider { height: 1px; background: var(--border-color); margin: 15px 0; }
-
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; display: none; justify-content: center; align-items: center; padding: 10px; }
-    .modal-overlay.open { display: flex; }
-    .modal-box { background: var(--panel-bg); border: 1px solid var(--accent); border-radius: var(--radius); width: 100%; max-width: 800px; display: flex; flex-direction: column; max-height: 90vh; }
-    .modal-header { padding: 12px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; color: var(--accent); font-family: var(--font-ui); font-weight: bold; }
-    .modal-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; overflow-y: auto; }
-    .draw-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; }
-    .draw-tool { background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 10px; border-radius: var(--radius); cursor: pointer; font-size: 12px; }
-    .draw-tool.active { background: var(--accent); color: var(--bg-dark); border-color: var(--accent); }
-    #drawCanvas { max-width: 100%; border: 1px solid var(--border-color); cursor: crosshair; touch-action: none; }
-
-    #voiceModeOverlay {
-        display: none; position: fixed; inset: 0; background: #000;
-        z-index: 9999; flex-direction: column; align-items: center; justify-content: center;
-        color: var(--accent); font-family: var(--font-ui); transition: 0.3s;
-    }
-    .voice-orb { width: 100px; height: 100px; border-radius: 50%; background: #222; transition: 0.3s; display: flex; justify-content: center; align-items: center; }
-    .voice-status { margin-top: 20px; font-size: 14px; letter-spacing: 2px; opacity: 0.7; text-transform: uppercase; }
-    .voice-exit-btn { position: absolute; bottom: 30px; background: transparent; border: 1px solid #333; color: #555; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-family: var(--font-mono); font-size: 12px; transition: 0.2s; }
-    .voice-exit-btn:hover { border-color: #ef4444; color: #ef4444; }
-    .orb-idle { width: 80px; height: 80px; background: #222; box-shadow: 0 0 10px #000; }
-    .orb-listening { width: 120px; height: 120px; background: #10b981; box-shadow: 0 0 40px #10b981; animation: pulse 1.5s infinite; }
-    .orb-thinking { width: 100px; height: 100px; background: #f59e0b; box-shadow: 0 0 30px #f59e0b; border: 4px solid transparent; border-top-color: #fff; animation: spin 1s linear infinite; }
-    .orb-speaking { width: 110px; height: 110px; background: var(--accent); box-shadow: 0 0 50px var(--accent); animation: pulse 0.8s infinite; }
-
-    /* MODO PALCO (Protocolo CCXP) */
-    body.modo-palco .sidebar-left,
-    body.modo-palco .sidebar-right,
-    body.modo-palco .header-status .status-box,
-    body.modo-palco #btnConfig { display: none !important; }
-    body.modo-palco .center-area { padding: 20px; }
-    body.modo-palco #chat { max-width: 800px; margin: 0 auto; }
-    body.modo-palco header { justify-content: center; border-bottom: none; background: transparent; }
-    body.modo-palco .active-project-box { display: none; }
-    body.modo-palco .orb-container { opacity: 0.4; }
-    body.modo-palco #hud-diagrama { display: block !important; margin: 0 auto; max-width: 800px; }
-
-    /* TELA TÁTICA (SVG) */
-    #hud-diagrama {
-        display: none;
-        background: rgba(6, 12, 22, 0.95);
-        border: 1px solid #00f0ff;
-        border-radius: 8px;
-        padding: 12px;
-        margin-top: 10px;
-        box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
-        overflow-x: auto;
-    }
-    #hud-diagrama svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .cmd-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); width: 36px; height: 36px; border-radius: var(--radius); display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 16px; transition: 0.2s; flex-shrink: 0; margin-bottom: 2px;} .cmd-btn:hover { border-color: var(--accent); color: var(--accent); }
+    #input { flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border-color); color: var(--accent); padding: 8px; font-family: var(--font-mono); font-size: 13px; outline: none; transition: 0.3s; min-width: 0; resize: none; max-height: 120px; overflow-y: auto; line-height: 1.4; } #input:focus { border-bottom-color: var(--accent); }
+    .btn-send { background: var(--accent); color: var(--bg-dark); border: none; padding: 0 15px; height: 36px; border-radius: var(--radius); font-family: var(--font-ui); font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s; flex-shrink: 0; margin-bottom: 2px;} .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .sidebar-right { width: 300px; border-left: 1px solid var(--border-color); padding: 20px; display: none; flex-direction: column; gap: 10px; background: var(--bg-dark); overflow-y: auto; flex-shrink: 0; } .sidebar-right.open { display: flex; } @media (max-width: 1024px) { .sidebar-right { position: absolute; right: 0; top: 0; bottom: 0; z-index: 100; box-shadow: -10px 0 20px rgba(0,0,0,0.8); width: 80%; max-width: 320px; } }
+    .config-label { font-size: 10px; color: var(--text-muted); margin-top: 10px; margin-bottom: 5px; letter-spacing: 1px; } .config-select, .config-input { width: 100%; background: var(--panel-bg); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; outline: none; margin-bottom: 5px; } .config-input:focus { border-color: var(--accent); }
+    .btn-config-action { width: 100%; background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 10px; border-radius: var(--radius); cursor: pointer; font-family: var(--font-mono); font-size: 11px; margin-top: 5px; transition: 0.2s; } .btn-config-action:hover { border-color: var(--accent); color: var(--accent); } .btn-danger { border-color: #7f1d1d; color: #ef4444; } .btn-danger:hover { background: #7f1d1d; color: #fff; border-color: #7f1d1d; } .btn-test { border-color: #3b82f6; color: #60a5fa; } .btn-test:hover { background: #1e3a8a; color: #fff; border-color: #1e3a8a; } .divider { height: 1px; background: var(--border-color); margin: 15px 0; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; display: none; justify-content: center; align-items: center; padding: 10px; } .modal-overlay.open { display: flex; } .modal-box { background: var(--panel-bg); border: 1px solid var(--accent); border-radius: var(--radius); width: 100%; max-width: 800px; display: flex; flex-direction: column; max-height: 90vh; } .modal-header { padding: 12px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; color: var(--accent); font-family: var(--font-ui); font-weight: bold; } .modal-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; overflow-y: auto; }
+    .draw-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; } .draw-tool { background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 10px; border-radius: var(--radius); cursor: pointer; font-size: 12px; } .draw-tool.active { background: var(--accent); color: var(--bg-dark); border-color: var(--accent); } #drawCanvas { max-width: 100%; border: 1px solid var(--border-color); cursor: crosshair; touch-action: none; }
+    #voiceModeOverlay { display: none; position: fixed; inset: 0; background: #000; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; color: var(--accent); font-family: var(--font-ui); transition: 0.3s; } .voice-orb { width: 100px; height: 100px; border-radius: 50%; background: #222; transition: 0.3s; display: flex; justify-content: center; align-items: center; } .voice-status { margin-top: 20px; font-size: 14px; letter-spacing: 2px; opacity: 0.7; text-transform: uppercase; } .voice-exit-btn { position: absolute; bottom: 30px; background: transparent; border: 1px solid #333; color: #555; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-family: var(--font-mono); font-size: 12px; transition: 0.2s; } .voice-exit-btn:hover { border-color: #ef4444; color: #ef4444; } .orb-idle { width: 80px; height: 80px; background: #222; box-shadow: 0 0 10px #000; } .orb-listening { width: 120px; height: 120px; background: #10b981; box-shadow: 0 0 40px #10b981; animation: pulse 1.5s infinite; } .orb-thinking { width: 100px; height: 100px; background: #f59e0b; box-shadow: 0 0 30px #f59e0b; border: 4px solid transparent; border-top-color: #fff; animation: spin 1s linear infinite; } .orb-speaking { width: 110px; height: 110px; background: var(--accent); box-shadow: 0 0 50px var(--accent); animation: pulse 0.8s infinite; }
+    body.modo-palco .sidebar-left, body.modo-palco .sidebar-right, body.modo-palco .header-status .status-box, body.modo-palco #btnConfig { display: none !important; } body.modo-palco .center-area { padding: 20px; } body.modo-palco #chat { max-width: 800px; margin: 0 auto; } body.modo-palco header { justify-content: center; border-bottom: none; background: transparent; } body.modo-palco .active-project-box { display: none; } body.modo-palco .orb-container { opacity: 0.4; } body.modo-palco #hud-diagrama { display: block !important; margin: 0 auto; max-width: 800px; }
+    #hud-diagrama { display: none; background: rgba(6, 12, 22, 0.95); border: 1px solid #00f0ff; border-radius: 8px; padding: 12px; margin-top: 10px; box-shadow: 0 0 20px rgba(0, 240, 255, 0.25); overflow-x: auto; } #hud-diagrama svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
 </style>
 </head>
 <body>
-
 <div id="voiceModeOverlay">
     <div id="voiceOrb" class="voice-orb orb-idle"></div>
     <div id="voiceStatusText" class="voice-status">Tocando para iniciar</div>
     <button class="voice-exit-btn" onclick="toggleVoiceMode()">Sair do Modo Voz</button>
 </div>
-
 <div class="hud-container">
     <header>
-        <div class="logo-area"><div class="logo-title">EXODRIVE</div><div class="logo-sub">BOSS AI</div></div>
+        <div class="logo-area"><div class="logo-title">EXODRIVE</div><div class="logo-sub">BOSS AI (v10.4)</div></div>
         <div class="active-project-box"><span>FOCO:</span> <b id="displayActiveProject">CARREGANDO...</b></div>
         <div class="header-status">
             <div class="status-box"><div id="statusDot" class="status-dot ok"></div><span id="statusText">ONLINE</span></div>
             <button class="icon-btn" onclick="toggleMute()" id="btnMute" title="Voz">🔊</button>
             <button class="icon-btn" onclick="toggleVoiceMode()" title="Modo Voz (Mãos Livres)">🎧</button>
             <button class="icon-btn" onclick="toggleModoPalco()" id="btnPalco" title="Modo Palco (Apresentação)">🎭</button>
-            
-            <!-- SELETOR DE FOCO PARA CELULAR -->
-            <select id="projectSelectMobile" class="config-select" style="width: 100px; margin: 0 5px; padding: 2px; font-size: 10px; height: 28px; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--accent);" onchange="mudarProjetoManual(this.value)">
-                <option value="">FOCO...</option>
-            </select>
-
+            <select id="projectSelectMobile" class="config-select" style="width: 100px; margin: 0 5px; padding: 2px; font-size: 10px; height: 28px; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--accent);" onchange="mudarProjetoManual(this.value)"><option value="">FOCO...</option></select>
             <button class="icon-btn" onclick="toggleConfig()" id="btnConfig" title="Configurações">⚙</button>
         </div>
     </header>
-
     <main>
         <aside class="sidebar-left">
-            <div class="widget">
-                <div class="widget-title">STATUS DO SISTEMA</div>
-                <div style="display:flex; align-items:center; gap:8px;"><div id="net-dot" class="status-dot ok"></div><span id="net-text" style="color:var(--accent); font-size:12px;">CONECTADO</span></div>
-            </div>
+            <div class="widget"><div class="widget-title">STATUS DO SISTEMA</div><div style="display:flex; align-items:center; gap:8px;"><div id="net-dot" class="status-dot ok"></div><span id="net-text" style="color:var(--accent); font-size:12px;">CONECTADO</span></div></div>
             <div class="widget"><div class="widget-title">HORÁRIO LOCAL</div><div class="widget-val" id="metric-time" style="font-size:20px;">--:--:--</div><div class="widget-sub" id="metric-date">---</div></div>
             <div class="widget"><div class="widget-title">CONSUMO DE TOKENS</div><div class="widget-val" id="metric-tokens">0</div></div>
-            
-            <div class="widget" style="border-color: #F1C40F;">
-                <div class="widget-title" style="color: #F1C40F;">INDEXAÇÃO GITHUB</div>
-                <div class="widget-sub"><span>Status:</span> <span id="metric-index-status" style="color:#F1C40F;">Aguardando</span></div>
-                <div class="widget-sub"><span>Repos:</span> <span id="metric-repos">0</span></div>
-                <div class="widget-sub"><span>Arquivos:</span> <span id="metric-files">0</span></div>
-            </div>
-            
-            <div class="widget" style="flex:1; border-color: #ef4444;">
-                <div class="widget-title" style="color: #ef4444;">MEMÓRIA (FIREBASE)</div>
-                <div class="widget-sub"><span>Fatos Fixos:</span> <span id="metric-memoria">0</span></div>
-                <div class="widget-sub"><span>Mensagens (RAG):</span> <span id="metric-history">0</span></div>
-                <button class="btn-config-action" style="padding:5px; font-size:10px; margin-top:5px; border-color:#ef4444; color:#ef4444;" onclick="forcarSalvarMemoria()">SALVAR SESSÃO AGORA</button>
-            </div>
-
-            <div class="widget" style="border-color: var(--accent);">
-                <div class="widget-title" style="color: var(--accent);">MEMÓRIA RECENTE (NUVEM)</div>
-                <div id="memoria-recente">
-                    <span style="opacity:0.5">Nenhuma interação recente.</span>
-                </div>
-            </div>
-
+            <div class="widget" style="border-color: #F1C40F;"><div class="widget-title" style="color: #F1C40F;">INDEXAÇÃO GITHUB</div><div class="widget-sub"><span>Status:</span> <span id="metric-index-status" style="color:#F1C40F;">Aguardando</span></div><div class="widget-sub"><span>Repos:</span> <span id="metric-repos">0</span></div><div class="widget-sub"><span>Arquivos:</span> <span id="metric-files">0</span></div></div>
+            <div class="widget" style="flex:1; border-color: #ef4444;"><div class="widget-title" style="color: #ef4444;">MEMÓRIA (FIREBASE)</div><div class="widget-sub"><span>Fatos Fixos:</span> <span id="metric-memoria">0</span></div><div class="widget-sub"><span>Mensagens (RAG):</span> <span id="metric-history">0</span></div><button class="btn-config-action" style="padding:5px; font-size:10px; margin-top:5px; border-color:#ef4444; color:#ef4444;" onclick="forcarSalvarMemoria()">SALVAR SESSÃO AGORA</button></div>
+            <div class="widget" style="border-color: var(--accent);"><div class="widget-title" style="color: var(--accent);">MEMÓRIA RECENTE (NUVEM)</div><div id="memoria-recente"><span style="opacity:0.5">Nenhuma interação recente.</span></div></div>
             <div class="widget"><div class="widget-title">LATÊNCIA (API)</div><div class="widget-val" id="metric-latency" style="font-size:14px;">-- ms</div></div>
             <div class="widget" style="flex:1;"><div class="widget-title">LOG DE ATIVIDADE</div><div id="action-log"><div class="log-line">[SYS] Aguardando inicialização...</div></div></div>
         </aside>
-
         <div class="center-area">
             <div class="orb-container"><div class="orb"><div class="orb-2"></div><div class="orb-core"></div></div></div>
             <div id="chat"></div>
             <div id="hud-diagrama"></div>
-            
             <footer>
                 <input type="file" id="fileInput" accept="image/*,text/*,.kt,.xml,.gradle,.md,.json" style="display:none" onchange="lerArquivo(event)">
                 <button class="cmd-btn" onclick="document.getElementById('fileInput').click()" title="Anexar">📎</button>
-                
                 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="lerArquivo(event)">
                 <button class="cmd-btn" onclick="document.getElementById('cameraInput').click()" title="Tirar Foto">📷</button>
-
                 <button class="cmd-btn" id="btnDraw" style="display:none;" onclick="abrirAnotacao()" title="Anotar">🖊</button>
                 <button class="cmd-btn" onclick="iniciarEscuta()" title="Falar">🎤</button>
                 <textarea id="input" placeholder="DIRETRIZ..." rows="1" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();enviar();}"></textarea>
                 <button class="btn-send" id="send" onclick="enviar()">EXEC</button>
             </footer>
         </div>
-
         <aside class="sidebar-right" id="configPanel">
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px;">
-                <div style="font-family: var(--font-ui); font-weight: 700; letter-spacing: 1px;">CONFIGURAÇÕES</div>
-                <button style="background:none;border:none;color:var(--text-muted);font-size:18px;cursor:pointer;" onclick="toggleConfig()">×</button>
-            </div>
-            
-            <label class="config-label">TEMA VISUAL</label>
-            <select id="themeSelect" class="config-select" onchange="mudarTema(this.value)">
-                <option value="theme-cyan">Ciano (Padrão)</option>
-                <option value="theme-stealth">Stealth (Militar)</option>
-                <option value="theme-amber">Âmbar (Quente)</option>
-                <option value="theme-red">Alerta Vermelho</option>
-            </select>
-
-            <label class="config-label" style="color:var(--accent);">GITHUB USERNAME</label>
-            <input type="text" id="gitUserInput" class="config-input" placeholder="Ex: lexpaker-arch">
-            <button class="btn-config-action" onclick="salvarGitUser()">SALVAR E SINCRONIZAR</button>
-
-            <label class="config-label" style="color:var(--accent);">FOCO ATUAL (MANUAL)</label>
-            <select id="projectSelect" class="config-select" onchange="mudarProjetoManual(this.value)">
-                <option value="">Carregando repositórios...</option>
-            </select>
-
-            <label class="config-label">OPERATOR PROFILE</label>
-            <select id="userSelect" class="config-select" onchange="mudarUsuario()">
-                <option value="Patrão">PATRÃO (Engenheiro)</option>
-                <option value="Henrique">HENRIQUE (Comercial)</option>
-            </select>
-
-            <label class="config-label">VOZ DO BOSS</label>
-            <select id="voiceSelect" class="config-select" onchange="mudarVoz()"><option value="">Padrão do navegador</option></select>
-
-            <label class="config-label">VELOCIDADE: <span id="rateVal" style="color:var(--accent)">1.15</span>x</label>
-            <input type="range" id="rateSlider" min="0.7" max="1.6" step="0.05" value="1.15" onchange="mudarRate(this.value)" style="width:100%;">
-            <label class="config-label">TOM: <span id="pitchVal" style="color:var(--accent)">1.02</span></label>
-            <input type="range" id="pitchSlider" min="0.5" max="1.6" step="0.05" value="1.02" onchange="mudarPitch(this.value)" style="width:100%;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px;"><div style="font-family: var(--font-ui); font-weight: 700; letter-spacing: 1px;">CONFIGURAÇÕES</div><button style="background:none;border:none;color:var(--text-muted);font-size:18px;cursor:pointer;" onclick="toggleConfig()">×</button></div>
+            <label class="config-label">TEMA VISUAL</label><select id="themeSelect" class="config-select" onchange="mudarTema(this.value)"><option value="theme-cyan">Ciano (Padrão)</option><option value="theme-stealth">Stealth (Militar)</option><option value="theme-amber">Âmbar (Quente)</option><option value="theme-red">Alerta Vermelho</option></select>
+            <label class="config-label" style="color:var(--accent);">GITHUB USERNAME</label><input type="text" id="gitUserInput" class="config-input" placeholder="Ex: lexpaker-arch"><button class="btn-config-action" onclick="salvarGitUser()">SALVAR E SINCRONIZAR</button>
+            <label class="config-label" style="color:var(--accent);">FOCO ATUAL (MANUAL)</label><select id="projectSelect" class="config-select" onchange="mudarProjetoManual(this.value)"><option value="">Carregando repositórios...</option></select>
+            <label class="config-label">OPERATOR PROFILE</label><select id="userSelect" class="config-select" onchange="mudarUsuario()"><option value="Patrão">PATRÃO (Engenheiro)</option><option value="Henrique">HENRIQUE (Comercial)</option></select>
+            <label class="config-label">VOZ DO BOSS</label><select id="voiceSelect" class="config-select" onchange="mudarVoz()"><option value="">Padrão do navegador</option></select>
+            <label class="config-label">VELOCIDADE: <span id="rateVal" style="color:var(--accent)">1.15</span>x</label><input type="range" id="rateSlider" min="0.7" max="1.6" step="0.05" value="1.15" onchange="mudarRate(this.value)" style="width:100%;">
+            <label class="config-label">TOM: <span id="pitchVal" style="color:var(--accent)">1.02</span></label><input type="range" id="pitchSlider" min="0.5" max="1.6" step="0.05" value="1.02" onchange="mudarPitch(this.value)" style="width:100%;">
             <button class="btn-config-action" onclick="testarVoz()">🔊 TESTAR VOZ</button>
-
             <div class="divider"></div>
-
-            <label class="config-label" style="color:#60a5fa;">🧠 API DEEPSEEK (deepseek-chat)</label>
-            <input type="password" id="deepseekKeyInput" class="config-input" placeholder="sk-...">
-            <button class="btn-config-action" onclick="salvarDeepseekKey()">SALVAR CHAVE DEEPSEEK</button>
-
+            <label class="config-label" style="color:#60a5fa;">🧠 API DEEPSEEK (deepseek-chat)</label><input type="password" id="deepseekKeyInput" class="config-input" placeholder="sk-..."><button class="btn-config-action" onclick="salvarDeepseekKey()">SALVAR CHAVE DEEPSEEK</button>
             <div class="divider"></div>
-
-            <label class="config-label" style="color:var(--accent);">⚡ API RESERVA (GROQ)</label>
-            <input type="password" id="groqKeyInput" class="config-input" placeholder="gsk_...">
-            <button class="btn-config-action" onclick="salvarGroqKey()">SALVAR CHAVE</button>
-
+            <label class="config-label" style="color:var(--accent);">⚡ API RESERVA (GROQ)</label><input type="password" id="groqKeyInput" class="config-input" placeholder="gsk_..."><button class="btn-config-action" onclick="salvarGroqKey()">SALVAR CHAVE</button>
             <button class="btn-config-action btn-test" style="margin-top: 20px;" onclick="testeDeFumaca()">🔍 AUTODIAGNÓSTICO (SMOKE TEST)</button>
-
-            <label class="config-label" style="color:#ef4444; margin-top: 20px;">ZONA DE PERIGO</label>
-            <button class="btn-config-action btn-danger" onclick="limparHistorico()">APAGAR HISTÓRICO/MEMÓRIA</button>
+            <label class="config-label" style="color:#ef4444; margin-top: 20px;">ZONA DE PERIGO</label><button class="btn-config-action btn-danger" onclick="limparHistorico()">APAGAR HISTÓRICO/MEMÓRIA</button>
         </aside>
     </main>
 </div>
-
-<div class="modal-overlay" id="modalMemoria">
-    <div class="modal-box">
-        <div class="modal-header"><span>MEMÓRIA DE LONGO PRAZO (FIREBASE)</span><button style="background:none;border:none;color:var(--text-main);cursor:pointer;font-size:20px;" onclick="fecharModal('modalMemoria')">×</button></div>
-        <div class="modal-body">
-            <div style="width:100%; margin-bottom:15px;">
-                <h4 style="color:var(--accent); font-size:12px; margin-bottom:10px;">DIRETRIZ GLOBAL (TODOS OS PROJETOS)</h4>
-                <div id="memoriaGlobalList" style="width:100%; font-family:var(--font-mono); font-size:12px; color:#F1C40F; line-height:1.8; background:rgba(0,0,0,0.3); padding:10px; border-radius:4px;"></div>
-            </div>
-            <div style="width:100%; margin-bottom:15px; border-top:1px solid #333; padding-top:15px;">
-                <h4 style="color:var(--accent); font-size:12px; margin-bottom:10px;">FATOS TÉCNICOS (PROJETO ATUAL)</h4>
-                <div id="memoriaDecisoesList" style="width:100%; font-family:var(--font-mono); font-size:12px; color:var(--text-main); line-height:1.8;"></div>
-            </div>
-            <div style="width:100%; border-top: 1px solid #333; padding-top:15px;">
-                <h4 style="color:var(--accent); font-size:12px; margin-bottom:10px;">RESUMO DO HISTÓRICO (PROJETO ATUAL)</h4>
-                <div id="memoriaHistoricoList" style="width:100%; font-family:var(--font-mono); font-size:12px; color:#888; line-height:1.8; max-height:200px; overflow-y:auto;"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="modalDraw">
-    <div class="modal-box">
-        <div class="modal-header"><span>ANOTAR FOTO</span><button style="background:none;border:none;color:var(--text-main);cursor:pointer;font-size:20px;" onclick="fecharModal('modalDraw')">×</button></div>
-        <div class="modal-body">
-            <div class="draw-toolbar">
-                <button class="draw-tool active" data-tool="pen" onclick="setDrawTool('pen',this)">✏ Caneta</button>
-                <button class="draw-tool" data-tool="arrow" onclick="setDrawTool('arrow',this)">↗ Seta</button>
-                <button class="draw-tool" data-tool="circle" onclick="setDrawTool('circle',this)">◯ Círculo</button>
-                <input type="color" id="drawColor" value="#FF3B30" onchange="drawColor=this.value" style="height:30px;width:40px;background:none;border:none;cursor:pointer;">
-                <button class="draw-tool" onclick="undoDraw()">↶ Desfazer</button>
-            </div>
-            <div id="drawCanvasWrap"><canvas id="drawCanvas"></canvas></div>
-            <button class="btn-send" style="width:100%; padding:10px;" onclick="salvarAnotacao()">💾 SALVAR ANOTAÇÃO</button>
-        </div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="modalDiff">
-    <div class="modal-box">
-        <div class="modal-header"><span>CONFIRMAR ALTERAÇÃO NO GITHUB</span><button style="background:none;border:none;color:var(--text-main);cursor:pointer;font-size:20px;" onclick="cancelarCommit()">×</button></div>
-        <div class="modal-body">
-            <div style="font-family:var(--font-mono); font-size:12px; color:#F1C40F; margin-bottom:10px; width:100%; text-align:left;">
-                Repositório: <span id="diffRepo" style="color:var(--accent);"></span><br>
-                Arquivo: <span id="diffPath" style="color:var(--accent);"></span>
-            </div>
-            <div class="diff-view" id="diffView"></div>
-            <div style="display:flex; gap:10px; width:100%; margin-top:15px;">
-                <button class="btn-send" style="width:100%;" onclick="confirmarCommit()">✅ COMMITAR</button>
-                <button class="btn-config-action btn-danger" style="width:100%;" onclick="cancelarCommit()">❌ CANCELAR</button>
-            </div>
-        </div>
-    </div>
-</div>
-
+<div class="modal-overlay" id="modalMemoria"><div class="modal-box"><div class="modal-header"><span>MEMÓRIA DE LONGO PRAZO (FIREBASE)</span><button style="background:none;border:none;color:var(--text-main);cursor:pointer;font-size:20px;" onclick="fecharModal('modalMemoria')">×</button></div><div class="modal-body"><div style="width:100%; margin-bottom:15px;"><h4 style="color:var(--accent); font-size:12px; margin-bottom:10px;">DIRETRIZ GLOBAL (TODOS OS PROJETOS)</h4><div id="memoriaGlobalList" style="width:100%; font-family:var(--font-mono); font-size:12px; color:#F1C40F; line-height:1.8; background:rgba(0,0,0,0.3); padding:10px; border-radius:4px;"></div></div><div style="width:100%; margin-bottom:15px; border-top:1px solid #333; padding-top:15px;"><h4 style="color:var(--accent); font-size:12px; margin-bottom:10px;">FATOS TÉCNICOS (PROJETO ATUAL)</h4><div id="memoriaDecisoesList" style="width:100%; font-family:var(--font-mono); font-size:12px; color:var(--text-main); line-height:1.8;"></div></div><div style="width:100%; border-top: 1px solid #333; padding-top:15px;"><h4 style="color:var(--accent); font-size:12px; margin-bottom:10px;">RESUMO DO HISTÓRICO (PROJETO ATUAL)</h4><div id="memoriaHistoricoList" style="width:100%; font-family:var(--font-mono); font-size:12px; color:#888; line-height:1.8; max-height:200px; overflow-y:auto;"></div></div></div></div></div>
+<div class="modal-overlay" id="modalDraw"><div class="modal-box"><div class="modal-header"><span>ANOTAR FOTO</span><button style="background:none;border:none;color:var(--text-main);cursor:pointer;font-size:20px;" onclick="fecharModal('modalDraw')">×</button></div><div class="modal-body"><div class="draw-toolbar"><button class="draw-tool active" data-tool="pen" onclick="setDrawTool('pen',this)">✏ Caneta</button><button class="draw-tool" data-tool="arrow" onclick="setDrawTool('arrow',this)">↗ Seta</button><button class="draw-tool" data-tool="circle" onclick="setDrawTool('circle',this)">◯ Círculo</button><input type="color" id="drawColor" value="#FF3B30" onchange="drawColor=this.value" style="height:30px;width:40px;background:none;border:none;cursor:pointer;"><button class="draw-tool" onclick="undoDraw()">↶ Desfazer</button></div><div id="drawCanvasWrap"><canvas id="drawCanvas"></canvas></div><button class="btn-send" style="width:100%; padding:10px;" onclick="salvarAnotacao()">💾 SALVAR ANOTAÇÃO</button></div></div></div>
+<div class="modal-overlay" id="modalDiff"><div class="modal-box"><div class="modal-header"><span>CONFIRMAR ALTERAÇÃO NO GITHUB</span><button style="background:none;border:none;color:var(--text-main);cursor:pointer;font-size:20px;" onclick="cancelarCommit()">×</button></div><div class="modal-body"><div style="font-family:var(--font-mono); font-size:12px; color:#F1C40F; margin-bottom:10px; width:100%; text-align:left;">Repositório: <span id="diffRepo" style="color:var(--accent);"></span><br>Arquivo: <span id="diffPath" style="color:var(--accent);"></span></div><div class="diff-view" id="diffView"></div><div style="display:flex; gap:10px; width:100%; margin-top:15px;"><button class="btn-send" style="width:100%;" onclick="confirmarCommit()">✅ COMMITAR</button><button class="btn-config-action btn-danger" style="width:100%;" onclick="cancelarCommit()">❌ CANCELAR</button></div></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
-
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
   import { getFirestore, doc, setDoc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyChk1LKknneIvOvgQiCzEi_0exl8241y2Y",
-    authDomain: "boss-exodrive.firebaseapp.com",
-    projectId: "boss-exodrive",
-    storageBucket: "boss-exodrive.firebasestorage.app",
-    messagingSenderId: "249019326416",
-    appId: "1:249019326416:web:12619cb25f9d80d18523d5"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  window.db = db; window.doc = doc; window.setDoc = setDoc; window.getDoc = getDoc;
-  window.updateDoc = updateDoc; window.arrayUnion = arrayUnion;
+  const firebaseConfig = { apiKey: "AIzaSyChk1LKknneIvOvgQiCzEi_0exl8241y2Y", authDomain: "boss-exodrive.firebaseapp.com", projectId: "boss-exodrive", storageBucket: "boss-exodrive.firebasestorage.app", messagingSenderId: "249019326416", appId: "1:249019326416:web:12619cb25f9d80d18523d5" };
+  const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+  window.db = db; window.doc = doc; window.setDoc = setDoc; window.getDoc = getDoc; window.updateDoc = updateDoc; window.arrayUnion = arrayUnion;
 </script>
-
 <script>
 mermaid.initialize({ startOnLoad: false, theme: 'dark' });
-
 const WORKER_URL = 'https://boss-proxy.lexpaker.workers.dev';
 const GROQ_URL_DIRETA = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODELO = 'llama-3.1-8b-instant'; 
 const GROQ_VISION_MODELO = 'meta-llama/llama-4-scout-17b-16e-instruct';
 const MODELO = 'llama-3.3-70b-versatile'; 
-
 const DEEPSEEK_URL = 'https://api.deepseek.com/v1/chat/completions';
-const DEEPSEEK_SEARCH_URL = null; 
-const DEEPSEEK_FETCH_URL  = null;
 const DEEPSEEK_MODELO = 'deepseek-chat';
+const BOSCH_URL = "https://raw.githubusercontent.com/lexpaker-arch/BOSS-/main/conhecimento/bosch_electrics.jsonl";
 
 let userRole = localStorage.getItem('boss_role') || 'Patrão';
 let vozAtiva = localStorage.getItem('boss_voice_toggle') !== 'off';
@@ -419,6 +155,7 @@ let historicoCompleto = todosOsHistoricos[projetoAtivo] || [];
 let historicoRecenteNuvem = []; 
 let dbGlobalMemory = null; 
 let estadoBancada = null; 
+let cacheBosch = null; 
 
 let memoriaDecisoes = JSON.parse(localStorage.getItem('boss_memoria_decisoes')) || [];
 let agendaInterna = JSON.parse(localStorage.getItem('boss_agenda_interna')) || []; 
@@ -427,7 +164,6 @@ let dbMemory = null;
 
 let imagemAnexadaBase64 = '';
 let arquivoAnexado = '';
-
 let listaRepos = []; 
 let cacheTrees = {}; 
 let fileCache = {};  
@@ -437,13 +173,8 @@ let isMemoryLoaded = false;
 let metricTokens = parseInt(localStorage.getItem('metric_tokens')) || 0;
 let lastTokenReset = localStorage.getItem('last_token_reset') || '';
 const today = new Date().toDateString();
-if (lastTokenReset !== today) {
-    metricTokens = 0;
-    localStorage.setItem('metric_tokens', 0);
-    localStorage.setItem('last_token_reset', today);
-}
+if (lastTokenReset !== today) { metricTokens = 0; localStorage.setItem('metric_tokens', 0); localStorage.setItem('last_token_reset', today); }
 let metricLatency = localStorage.getItem('metric_latency') || '--';
-
 let isVoiceModeActive = false;
 let wakeLock = null;
 let currentAudioObj = null;
@@ -459,13 +190,7 @@ document.getElementById('gitUserInput').value = gitUser;
 atualizarMuteBtn(); atualizarHUD(); atualizarDisplayProjeto();
 
 const inputEl = document.getElementById('input');
-inputEl.addEventListener('input', function() {
-    this.style.height = 'auto';
-    this.style.height = (this.scrollHeight) + 'px';
-    if(this.scrollHeight > 120) this.style.overflowY = 'auto';
-    else this.style.overflowY = 'hidden';
-});
-
+inputEl.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; if(this.scrollHeight > 120) this.style.overflowY = 'auto'; else this.style.overflowY = 'hidden'; });
 inputEl.addEventListener('paste', function(e) {
     const items = (e.clipboardData || e.originalEvent.clipboardData).items;
     for (let index in items) {
@@ -478,15 +203,7 @@ inputEl.addEventListener('paste', function(e) {
                 reader.onload = function(event) {
                     const img = new Image();
                     img.onload = function() {
-                        const canvas = document.createElement('canvas'); 
-                        const MW = 800, sc = MW / img.width; 
-                        canvas.width = MW; 
-                        canvas.height = img.height * sc; 
-                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); 
-                        imagemAnexadaBase64 = canvas.toDataURL('image/jpeg', 0.8); 
-                        addMsg('user', `[Imagem colada]`); 
-                        document.getElementById('btnDraw').style.display = 'flex';
-                        addLog("Imagem colada da área de transferência.");
+                        const canvas = document.createElement('canvas'); const MW = 800, sc = MW / img.width; canvas.width = MW; canvas.height = img.height * sc; canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); imagemAnexadaBase64 = canvas.toDataURL('image/jpeg', 0.8); addMsg('user', `[Imagem colada]`); document.getElementById('btnDraw').style.display = 'flex'; addLog("Imagem colada.");
                     };
                     img.src = event.target.result;
                 };
@@ -495,101 +212,26 @@ inputEl.addEventListener('paste', function(e) {
         }
     }
 });
-
 const chatContainer = document.getElementById('chat');
 chatContainer.addEventListener('dragover', (e) => { e.preventDefault(); chatContainer.style.border = "2px dashed var(--accent)"; });
 chatContainer.addEventListener('dragleave', (e) => { chatContainer.style.border = "none"; });
-chatContainer.addEventListener('drop', (e) => {
-    e.preventDefault();
-    chatContainer.style.border = "none";
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        const fakeEvent = { target: { files: e.dataTransfer.files, value: '' } };
-        lerArquivo(fakeEvent);
-    }
-});
+chatContainer.addEventListener('drop', (e) => { e.preventDefault(); chatContainer.style.border = "none"; if (e.dataTransfer.files && e.dataTransfer.files.length > 0) { const fakeEvent = { target: { files: e.dataTransfer.files, value: '' } }; lerArquivo(fakeEvent); } });
 
 async function toggleVoiceMode() {
     isVoiceModeActive = !isVoiceModeActive;
     const overlay = document.getElementById('voiceModeOverlay');
-    if (isVoiceModeActive) {
-        overlay.style.display = 'flex';
-        try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { console.warn("Wake Lock falhou:", e); }
-        updateVoiceOrb('listening');
-        iniciarEscuta();
-    } else {
-        overlay.style.display = 'none';
-        if (wakeLock !== null) wakeLock.release().then(() => { wakeLock = null; });
-        if (reconhecimento) { try { reconhecimento.abort(); } catch(e){} }
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
-        if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
-        document.getElementById('input').focus();
-    }
+    if (isVoiceModeActive) { overlay.style.display = 'flex'; try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} updateVoiceOrb('listening'); iniciarEscuta(); } 
+    else { overlay.style.display = 'none'; if (wakeLock !== null) wakeLock.release().then(() => { wakeLock = null; }); if (reconhecimento) { try { reconhecimento.abort(); } catch(e){} } if (window.speechSynthesis) window.speechSynthesis.cancel(); if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; } document.getElementById('input').focus(); }
 }
-
-function toggleModoPalco() {
-    document.body.classList.toggle('modo-palco');
-    const ativo = document.body.classList.contains('modo-palco');
-    addLog(ativo ? "Modo Palco ATIVADO." : "Modo Palco desativado.");
-    if (ativo) {
-        addMsg('boss', `🎭 **MODO PALCO ATIVADO**\n\nPronto para apresentação, Patrão. O que vamos demonstrar?`);
-    }
-}
-
-function updateVoiceOrb(state) {
-    const orb = document.getElementById('voiceOrb');
-    const text = document.getElementById('voiceStatusText');
-    orb.className = 'voice-orb';
-    if (state === 'idle') { orb.classList.add('orb-idle'); text.textContent = 'Aguardando'; }
-    else if (state === 'listening') { orb.classList.add('orb-listening'); text.textContent = 'Ouvindo...'; }
-    else if (state === 'thinking') { orb.classList.add('orb-thinking'); text.textContent = 'Processando...'; }
-    else if (state === 'speaking') { orb.classList.add('orb-speaking'); text.textContent = 'Falando...'; }
-}
-
-function atualizarDisplayProjeto() {
-    const el = document.getElementById('displayActiveProject');
-    if (el) el.textContent = projetoAtivo ? projetoAtivo.split('/')[1] || projetoAtivo : 'NENHUM';
-}
-
-function atualizarHUD() {
-    document.getElementById('metric-tokens').textContent = metricTokens.toLocaleString('pt-BR');
-    document.getElementById('metric-repos').textContent = listaRepos.length;
-    document.getElementById('metric-files').textContent = Object.keys(fileCache).length;
-    document.getElementById('metric-memoria').textContent = memoriaDecisoes.length;
-    document.getElementById('metric-history').textContent = (todosOsHistoricos[projetoAtivo] || []).length;
-    document.getElementById('metric-latency').textContent = metricLatency + ' ms';
-    localStorage.setItem('metric_tokens', metricTokens);
-    localStorage.setItem('metric_latency', metricLatency);
-}
-
-function atualizarTelinhaMemoria() {
-    const el = document.getElementById('memoria-recente');
-    if (!el) return;
-    const recentes = historicoRecenteNuvem.slice(-3).reverse();
-    if (recentes.length === 0) { el.innerHTML = "<span style='opacity:0.5'>Nenhuma interação recente.</span>"; return; }
-    el.innerHTML = recentes.map(m => {
-        const prefix = m.role === 'user' ? '👤' : '🤖';
-        const text = m.content.substring(0, 40) + (m.content.length > 40 ? '...' : '');
-        return `<div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${prefix} ${escapeHTML(text)}</div>`;
-    }).join('');
-}
-
-function addLog(texto) {
-    const c = document.getElementById('action-log');
-    const n = document.createElement('div'); n.className = 'log-line';
-    n.textContent = `[${new Date().toLocaleTimeString('pt-BR')}] ${texto}`;
-    c.insertBefore(n, c.firstChild);
-    if (c.children.length > 4) c.removeChild(c.lastChild);
-}
-
-setInterval(() => {
-    const a = new Date();
-    document.getElementById('metric-time').textContent = a.toLocaleTimeString('pt-BR');
-    document.getElementById('metric-date').textContent = a.toLocaleDateString('pt-BR');
-}, 1000);
-
+function toggleModoPalco() { document.body.classList.toggle('modo-palco'); const ativo = document.body.classList.contains('modo-palco'); addLog(ativo ? "Modo Palco ON" : "Modo Palco OFF"); if (ativo) { addMsg('boss', `🎭 **MODO PALCO**`); } }
+function updateVoiceOrb(state) { const orb = document.getElementById('voiceOrb'); const text = document.getElementById('voiceStatusText'); orb.className = 'voice-orb'; if (state === 'idle') { orb.classList.add('orb-idle'); text.textContent = 'Aguardando'; } else if (state === 'listening') { orb.classList.add('orb-listening'); text.textContent = 'Ouvindo...'; } else if (state === 'thinking') { orb.classList.add('orb-thinking'); text.textContent = 'Processando...'; } else if (state === 'speaking') { orb.classList.add('orb-speaking'); text.textContent = 'Falando...'; } }
+function atualizarDisplayProjeto() { const el = document.getElementById('displayActiveProject'); if (el) el.textContent = projetoAtivo ? projetoAtivo.split('/')[1] || projetoAtivo : 'NENHUM'; }
+function atualizarHUD() { document.getElementById('metric-tokens').textContent = metricTokens.toLocaleString('pt-BR'); document.getElementById('metric-repos').textContent = listaRepos.length; document.getElementById('metric-files').textContent = Object.keys(fileCache).length; document.getElementById('metric-memoria').textContent = memoriaDecisoes.length; document.getElementById('metric-history').textContent = (todosOsHistoricos[projetoAtivo] || []).length; document.getElementById('metric-latency').textContent = metricLatency + ' ms'; localStorage.setItem('metric_tokens', metricTokens); localStorage.setItem('metric_latency', metricLatency); }
+function atualizarTelinhaMemoria() { const el = document.getElementById('memoria-recente'); if (!el) return; const recentes = historicoRecenteNuvem.slice(-3).reverse(); if (recentes.length === 0) { el.innerHTML = "<span style='opacity:0.5'>Nenhuma interação recente.</span>"; return; } el.innerHTML = recentes.map(m => { const prefix = m.role === 'user' ? '👤' : '🤖'; const text = m.content.substring(0, 40) + (m.content.length > 40 ? '...' : ''); return `<div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${prefix} ${escapeHTML(text)}</div>`; }).join(''); }
+function addLog(texto) { const c = document.getElementById('action-log'); const n = document.createElement('div'); n.className = 'log-line'; n.textContent = `[${new Date().toLocaleTimeString('pt-BR')}] ${texto}`; c.insertBefore(n, c.firstChild); if (c.children.length > 4) c.removeChild(c.lastChild); }
+setInterval(() => { const a = new Date(); document.getElementById('metric-time').textContent = a.toLocaleTimeString('pt-BR'); document.getElementById('metric-date').textContent = a.toLocaleDateString('pt-BR'); }, 1000);
 window.addEventListener('online', () => { document.getElementById('net-dot').className = 'status-dot ok'; document.getElementById('net-text').textContent = 'CONECTADO'; });
 window.addEventListener('offline', () => { document.getElementById('net-dot').className = 'status-dot err'; document.getElementById('net-text').textContent = 'OFFLINE'; });
-
 function mudarTema(tema) { document.body.className = tema; if(document.body.classList.contains('modo-palco')) document.body.classList.add('modo-palco'); localStorage.setItem('boss_theme', tema); temaAtual = tema; }
 function toggleConfig() { document.getElementById('configPanel').classList.toggle('open'); }
 function toggleMute() { vozAtiva = !vozAtiva; localStorage.setItem('boss_voice_toggle', vozAtiva ? 'on' : 'off'); atualizarMuteBtn(); if(!vozAtiva) window.speechSynthesis.cancel(); }
@@ -598,752 +240,243 @@ function mudarUsuario() { userRole = document.getElementById('userSelect').value
 function mudarVoz() { vozNome = document.getElementById('voiceSelect').value; localStorage.setItem('boss_voice', vozNome); }
 function mudarRate(val) { vozRate = parseFloat(val); document.getElementById('rateVal').textContent = vozRate.toFixed(2); localStorage.setItem('boss_rate', vozRate); }
 function mudarPitch(val) { vozPitch = parseFloat(val); document.getElementById('pitchVal').textContent = vozPitch.toFixed(2); localStorage.setItem('boss_pitch', vozPitch); }
-function salvarGroqKey() { const k = document.getElementById('groqKeyInput').value.trim(); localStorage.setItem('boss_groq_key', k); alert(k ? 'Chave Groq salva!' : 'Chave removida.'); }
-function salvarDeepseekKey() { const k = document.getElementById('deepseekKeyInput').value.trim(); localStorage.setItem('boss_deepseek_key', k); alert(k ? 'Chave DeepSeek salva!' : 'Chave removida.'); }
-function salvarGitUser() { gitUser = document.getElementById('gitUserInput').value.trim(); localStorage.setItem('boss_git_user', gitUser); alert('Usuário do GitHub salvo. Sincronizando...'); mapearRepositorio(); }
+function salvarGroqKey() { const k = document.getElementById('groqKeyInput').value.trim(); localStorage.setItem('boss_groq_key', k); alert(k ? 'Chave Groq salva!' : 'Removida.'); }
+function salvarDeepseekKey() { const k = document.getElementById('deepseekKeyInput').value.trim(); localStorage.setItem('boss_deepseek_key', k); alert(k ? 'Chave DeepSeek salva!' : 'Removida.'); }
+function salvarGitUser() { gitUser = document.getElementById('gitUserInput').value.trim(); localStorage.setItem('boss_git_user', gitUser); alert('Salvo. Sincronizando...'); mapearRepositorio(); }
 function fecharModal(id) { document.getElementById(id).classList.remove('open'); }
-
-function escapeHTML(str) {
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
+function escapeHTML(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function mostrarMemoria() {
     const listGlobal = document.getElementById('memoriaGlobalList');
-    if (dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0) {
-        listGlobal.innerHTML = dbGlobalMemory.fatos_globais.map(f => `<div>• ${escapeHTML(f)}</div>`).join('');
-    } else if (dbGlobalMemory && dbGlobalMemory.diario_bordo) {
-        listGlobal.innerHTML = `<div style="white-space:pre-wrap;">${escapeHTML(dbGlobalMemory.diario_bordo)}</div>`;
-    } else {
-        listGlobal.innerHTML = "<span style='color:var(--text-muted)'>Nenhuma diretriz global salva ainda.</span>";
-    }
-
+    if (dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0) { listGlobal.innerHTML = dbGlobalMemory.fatos_globais.map(f => `<div>• ${escapeHTML(f)}</div>`).join(''); } 
+    else if (dbGlobalMemory && dbGlobalMemory.diario_bordo) { listGlobal.innerHTML = `<div style="white-space:pre-wrap;">${escapeHTML(dbGlobalMemory.diario_bordo)}</div>`; } 
+    else { listGlobal.innerHTML = "<span style='color:var(--text-muted)'>Nenhuma diretriz global salva ainda.</span>"; }
     const listD = document.getElementById('memoriaDecisoesList');
-    if (memoriaDecisoes.length === 0) { listD.innerHTML = "Nenhum fato salvo."; }
-    else {
-        listD.innerHTML = memoriaDecisoes.map((m, i) => `<div style="display:flex; justify-content:space-between; border-bottom:1px solid #333; padding:5px 0;"><span>${escapeHTML(m)}</span><button onclick="apagarMemoria(${i})" style="background:none; border:none; color:#ef4444; cursor:pointer;">✕</button></div>`).join('');
-    }
+    if (memoriaDecisoes.length === 0) { listD.innerHTML = "Nenhum fato salvo."; } 
+    else { listD.innerHTML = memoriaDecisoes.map((m, i) => `<div style="display:flex; justify-content:space-between; border-bottom:1px solid #333; padding:5px 0;"><span>${escapeHTML(m)}</span><button onclick="apagarMemoria(${i})" style="background:none; border:none; color:#ef4444; cursor:pointer;">✕</button></div>`).join(''); }
     const listH = document.getElementById('memoriaHistoricoList');
-    if (dbMemory && dbMemory.diario_bordo) {
-        listH.innerHTML = `<div style="white-space:pre-wrap;">${escapeHTML(dbMemory.diario_bordo)}</div>`;
-    } else {
-        listH.innerHTML = "Nenhum Diário de Bordo salvo.";
-    }
+    if (dbMemory && dbMemory.diario_bordo) { listH.innerHTML = `<div style="white-space:pre-wrap;">${escapeHTML(dbMemory.diario_bordo)}</div>`; } else { listH.innerHTML = "Nenhum Diário de Bordo salvo."; }
     document.getElementById('modalMemoria').classList.add('open');
 }
-
-function apagarMemoria(index) {
-    memoriaDecisoes.splice(index, 1);
-    localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes));
-    mostrarMemoria();
-    atualizarHUD();
-}
-
+function apagarMemoria(index) { memoriaDecisoes.splice(index, 1); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); mostrarMemoria(); atualizarHUD(); }
 function formatarTexto(texto) {
-    let t = escapeHTML(texto); 
-    t = t.replace(/\b(Chefe|chefe)\b/g, userRole);
-    
-    // Renderização de SVG na Tela Tática
-    const svgRegex = /<svg[\s\S]*?<\/svg>/i;
-    const matchSvg = texto.match(svgRegex);
-    if (matchSvg) {
-        document.getElementById('hud-diagrama').innerHTML = matchSvg[0];
-        document.getElementById('hud-diagrama').style.display = 'block';
-        t = t.replace(/&lt;svg[\s\S]*?&lt;\/svg&gt;/i, '<br><span style="color:var(--accent);font-size:10px;">[Diagrama Técnico exibido na Tela Tática abaixo]</span><br>');
-    }
-    
+    let t = escapeHTML(texto); t = t.replace(/\b(Chefe|chefe)\b/g, userRole);
+    const svgRegex = /<svg[\s\S]*?<\/svg>/i; const matchSvg = texto.match(svgRegex);
+    if (matchSvg) { document.getElementById('hud-diagrama').innerHTML = matchSvg[0]; document.getElementById('hud-diagrama').style.display = 'block'; t = t.replace(/&lt;svg[\s\S]*?&lt;\/svg&gt;/i, '<br><span style="color:var(--accent);font-size:10px;">[Diagrama Técnico exibido na Tela Tática abaixo]</span><br>'); }
     const codeBlocks = [];
-    t = t.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) => {
-        const placeholder = `__CODE_BLOCK_${codeBlocks.length}__`;
-        codeBlocks.push(`<pre><code class="language-${escapeHTML(lang||'text')}">${code}</code></pre>`);
-        return placeholder;
-    });
-    
-    t = t.replace(/### (.*?)\n/g, '<h3 style="color:var(--accent);margin:10px 0 5px;">$1</h3>')
-         .replace(/\*\*(.*?)\*\*/g, '<b style="color:#fff">$1</b>')
-         .replace(/\n/g, '<br>');
-         
+    t = t.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) => { const placeholder = `__CODE_BLOCK_${codeBlocks.length}__`; codeBlocks.push(`<pre><code class="language-${escapeHTML(lang||'text')}">${code}</code></pre>`); return placeholder; });
+    t = t.replace(/### (.*?)\n/g, '<h3 style="color:var(--accent);margin:10px 0 5px;">$1</h3>').replace(/\*\*(.*?)\*\*/g, '<b style="color:#fff">$1</b>').replace(/\n/g, '<br>');
     codeBlocks.forEach((block, i) => { t = t.replace(`__CODE_BLOCK_${i}__`, block); });
-    
     return t;
 }
-
 function addMsg(tipo, texto, salvar = true, proj = projetoAtivo) {
-    const chat = document.getElementById('chat');
-    const w = document.createElement('div'); w.className = `msg-wrapper`;
-    const d = document.createElement('div'); d.className = `msg ${tipo}`;
-    
-    d.innerHTML = formatarTexto(texto); 
-    d.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b)); 
-    w.appendChild(d); 
-    
-    if (tipo === 'boss') {
-        const feedback = document.createElement('div');
-        feedback.className = 'feedback-box';
-        const btnGood = document.createElement('button');
-        btnGood.className = 'btn-feedback';
-        btnGood.innerText = '👍 Resolveu';
-        btnGood.onclick = () => avaliar(btnGood, texto, true);
-        const btnBad = document.createElement('button');
-        btnBad.className = 'btn-feedback bad';
-        btnBad.innerText = '👎 Errou';
-        btnBad.onclick = () => avaliar(btnBad, texto, false);
-        feedback.appendChild(btnGood);
-        feedback.appendChild(btnBad);
-        w.appendChild(feedback);
-    }
-
-    chat.appendChild(w); 
-    const isAtBottom = chat.scrollHeight - chat.clientHeight <= chat.scrollTop + 150;
-    if (isAtBottom) { chat.scrollTop = chat.scrollHeight; }
-    
+    const chat = document.getElementById('chat'); const w = document.createElement('div'); w.className = `msg-wrapper`; const d = document.createElement('div'); d.className = `msg ${tipo}`;
+    d.innerHTML = formatarTexto(texto); d.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b)); w.appendChild(d); 
+    if (tipo === 'boss') { const feedback = document.createElement('div'); feedback.className = 'feedback-box'; const btnGood = document.createElement('button'); btnGood.className = 'btn-feedback'; btnGood.innerText = '👍 Resolveu'; btnGood.onclick = () => avaliar(btnGood, texto, true); const btnBad = document.createElement('button'); btnBad.className = 'btn-feedback bad'; btnBad.innerText = '👎 Errou'; btnBad.onclick = () => avaliar(btnBad, texto, false); feedback.appendChild(btnGood); feedback.appendChild(btnBad); w.appendChild(feedback); }
+    chat.appendChild(w); const isAtBottom = chat.scrollHeight - chat.clientHeight <= chat.scrollTop + 150; if (isAtBottom) { chat.scrollTop = chat.scrollHeight; }
     if (salvar && tipo !== 'thinking') {
         if (!todosOsHistoricos[proj]) todosOsHistoricos[proj] = [];
         todosOsHistoricos[proj].push({ role: tipo === 'user' ? 'user' : 'assistant', content: texto, time: Date.now() });
         if (todosOsHistoricos[proj].length > 500) todosOsHistoricos[proj] = todosOsHistoricos[proj].slice(-500);
         localStorage.setItem('boss_historico_full', JSON.stringify(todosOsHistoricos));
-        
         const textoCurto = texto.length > 300 ? texto.substring(0, 300) + '...' : texto;
         historicoRecenteNuvem.push({ role: tipo === 'user' ? 'user' : 'assistant', content: textoCurto, time: Date.now() });
         if (historicoRecenteNuvem.length > 50) historicoRecenteNuvem.shift();
-        salvarHistoricoRecenteNuvem();
-        atualizarTelinhaMemoria();
-        if (proj === projetoAtivo) atualizarHUD();
-
-        // Auto-salvar estado a cada 6 interações
-        if (historicoRecenteNuvem.length % 6 === 0) {
-            addLog("Auto-salvando estado (6 interações).");
-            forcarSalvarMemoria();
-        }
+        salvarHistoricoRecenteNuvem(); atualizarTelinhaMemoria(); if (proj === projetoAtivo) atualizarHUD();
+        if (historicoRecenteNuvem.length % 6 === 0) { addLog("Auto-salvando estado."); forcarSalvarMemoria(); }
     }
     return { wrapper: w, div: d };
 }
+async function salvarHistoricoRecenteNuvem() { if (!projetoAtivo || !window.db) return; try { const repoLimpo = projetoAtivo.split('/').pop(); const docRef = window.doc(window.db, "historico", repoLimpo); await window.setDoc(docRef, { mensagens: historicoRecenteNuvem }, { merge: true }); } catch(e) { console.error("Erro histórico recente: ", e); } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && historicoRecenteNuvem.length > 0) { const payload = JSON.stringify({ projeto: projetoAtivo, ultimasMensagens: historicoRecenteNuvem.slice(-6) }); const blob = new Blob([payload], { type: 'application/json' }); navigator.sendBeacon(`${WORKER_URL}/api/salvar-estado`, blob); addLog("Estado enviado p/ nuvem."); } });
+async function carregarEstadoBancada() { if (!projetoAtivo) return null; try { const res = await fetch(`${WORKER_URL}/api/estado`); if (res.ok) { const data = await res.json(); if (data && data.ultimo_passo) { addLog("Estado da bancada recuperado (KV)."); return data; } } } catch (e) {} return null; }
+function avaliar(btn, resposta, isBom) { const parent = btn.parentElement; if (isBom) { parent.innerHTML = '<span style="color:#10b981; font-size:10px;">✅ Avaliado.</span>'; } else { parent.innerHTML = '<span style="color:#ef4444; font-size:10px;">❌ Erro logado.</span>'; logErros.push({ erro: resposta, data: Date.now() }); localStorage.setItem('boss_erros', JSON.stringify(logErros)); addLog("Erro registrado."); } }
+function buscarMemoriaAntiga(termo, proj = projetoAtivo) { let hist = todosOsHistoricos[proj] || []; if (hist.length < 5) return ""; const limit = Math.max(0, hist.length - 10); const passado = hist.slice(0, limit); const palavras = termo.toLowerCase().split(' ').filter(p => p.length > 3); if (palavras.length === 0) return ""; let resultados = []; passado.forEach(msg => { const txt = String(msg.content || '').toLowerCase(); if (palavras.some(p => txt.includes(p))) { resultados.push(`[${msg.role === 'user' ? 'VOCÊ' : 'BOSS'} DISSE]: ${String(msg.content).substring(0, 200)}...`); } }); if (resultados.length === 0) return ""; return resultados.slice(-3).join('\n---\n'); }
 
-async function salvarHistoricoRecenteNuvem() {
-    if (!projetoAtivo || !window.db) return;
+async function buscarManualBosch(termo) {
+    if (!termo || termo.length < 3) return "";
     try {
-        const repoLimpo = projetoAtivo.split('/').pop(); 
-        const docRef = window.doc(window.db, "historico", repoLimpo);
-        await window.setDoc(docRef, { mensagens: historicoRecenteNuvem }, { merge: true });
-    } catch(e) { console.error("Erro ao salvar histórico recente: ", e); }
-}
-
-// ESTADO ATIVO (CLOUDFLARE KV)
-document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && historicoRecenteNuvem.length > 0) {
-        const payload = JSON.stringify({
-            projeto: projetoAtivo,
-            ultimasMensagens: historicoRecenteNuvem.slice(-6)
-        });
-        const blob = new Blob([payload], { type: 'application/json' });
-        navigator.sendBeacon(`${WORKER_URL}/api/salvar-estado`, blob);
-        addLog("Estado da bancada enviado para a nuvem.");
-    }
-});
-
-async function carregarEstadoBancada() {
-    if (!projetoAtivo) return null;
-    try {
-        const res = await fetch(`${WORKER_URL}/api/estado`);
-        if (res.ok) {
-            const data = await res.json();
-            if (data && data.ultimo_passo) {
-                addLog("Estado da bancada recuperado do KV.");
-                return data;
-            }
+        if (!cacheBosch) {
+            addLog("Baixando manual Bosch do GitHub (2MB)...");
+            const res = await fetch(BOSCH_URL);
+            if (!res.ok) throw new Error("Falha ao baixar Bosch");
+            const texto = await res.text();
+            cacheBosch = texto.trim().split('\n').map(linha => { try { return JSON.parse(linha); } catch(e) { return null; } }).filter(item => item && item.texto);
+            addLog(`Manual Bosch carregado: ${cacheBosch.length} trechos.`);
         }
-    } catch (e) { console.warn("Sem estado da bancada no KV.", e); }
-    return null;
-}
-
-function avaliar(btn, resposta, isBom) {
-    const parent = btn.parentElement;
-    if (isBom) { parent.innerHTML = '<span style="color:#10b981; font-size:10px;">✅ Avaliado.</span>'; }
-    else {
-        parent.innerHTML = '<span style="color:#ef4444; font-size:10px;">❌ Erro logado.</span>';
-        logErros.push({ erro: resposta, data: Date.now() });
-        localStorage.setItem('boss_erros', JSON.stringify(logErros));
-        addLog("Erro registrado.");
-    }
-}
-
-function buscarMemoriaAntiga(termo, proj = projetoAtivo) {
-    let hist = todosOsHistoricos[proj] || [];
-    if (hist.length < 5) return "";
-    const limit = Math.max(0, hist.length - 10);
-    const passado = hist.slice(0, limit);
-    const palavras = termo.toLowerCase().split(' ').filter(p => p.length > 3); 
-    if (palavras.length === 0) return "";
-    let resultados = [];
-    passado.forEach(msg => {
-        const txt = String(msg.content || '').toLowerCase();
-        if (palavras.some(p => txt.includes(p))) {
-            resultados.push(`[${msg.role === 'user' ? 'VOCÊ' : 'BOSS'} DISSE]: ${String(msg.content).substring(0, 200)}...`);
-        }
-    });
-    if (resultados.length === 0) return "";
-    return resultados.slice(-3).join('\n---\n');
+        const palavras = termo.toLowerCase().split(/\s+/).filter(p => p.length > 3);
+        if (palavras.length === 0) return "";
+        let resultados = cacheBosch.map(chunk => { let score = 0; const txt = chunk.texto.toLowerCase(); palavras.forEach(p => { const matches = txt.split(p).length - 1; score += matches; }); return { chunk, score }; }).filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 4); 
+        if (resultados.length === 0) return "";
+        let contextoFinal = "\n=== MANUAL BOSCH (Trechos Relevantes) ===\n";
+        resultados.forEach((r, i) => { contextoFinal += `\n[Trecho ${i+1} - ID: ${r.chunk.id}]:\n${r.chunk.texto}\n`; });
+        contextoFinal += "=======================================\n";
+        addLog(`Manual Bosch: ${resultados.length} trechos injetados.`);
+        return contextoFinal;
+    } catch (e) { addLog("Erro ao ler Manual Bosch: " + e.message); return ""; }
 }
 
 async function carregarMemoriaFirebase() {
     if (!projetoAtivo || !window.db) return;
     try {
-        addLog(`Buscando memória no Firebase...`);
-        isMemoryLoaded = false;
-        
-        const repoLimpo = projetoAtivo.split('/').pop(); 
-
-        // 1. Projeto Atual
-        const docRef = window.doc(window.db, "projetos", repoLimpo); 
-        const docSnap = await window.getDoc(docRef);
-        if (docSnap.exists()) {
-            dbMemory = docSnap.data();
-            // NÃO exibe a mensagem de "Memória recuperada" na tela
-        } else {
-            dbMemory = null;
-        }
-
-        // 2. Memória Global (Lista de Fatos)
-        try {
-            const globalRef = window.doc(window.db, "memoria_global", "core");
-            const globalSnap = await window.getDoc(globalRef);
-            if (globalSnap.exists()) {
-                dbGlobalMemory = globalSnap.data();
-                addLog("Memória Global carregada com sucesso.");
-            } else {
-                dbGlobalMemory = null;
-            }
-        } catch (eGlobal) { console.warn("Sem memória global", eGlobal); }
-
-        // 3. Histórico Recente
-        const histRef = window.doc(window.db, "historico", repoLimpo); 
-        const histSnap = await window.getDoc(histRef);
-        if (histSnap.exists() && histSnap.data().mensagens) {
-            historicoRecenteNuvem = histSnap.data().mensagens;
-            atualizarTelinhaMemoria();
-            addLog(`Histórico sincronizado (${historicoRecenteNuvem.length} msgs).`);
-        } else {
-            historicoRecenteNuvem = []; 
-        }
-
-        // 4. Estado Ativo (Firebase)
-        try {
-            const estadoRef = window.doc(window.db, "estado_bancada", repoLimpo);
-            const estadoSnap = await window.getDoc(estadoRef);
-            if (estadoSnap.exists()) {
-                estadoBancada = estadoSnap.data();
-                addLog("Estado da bancada recuperado do Firebase.");
-            } else {
-                estadoBancada = null;
-            }
-        } catch (eEst) { console.warn("Sem estado de bancada", eEst); }
-
+        addLog(`Buscando memória no Firebase...`); isMemoryLoaded = false; const repoLimpo = projetoAtivo.split('/').pop(); 
+        const docRef = window.doc(window.db, "projetos", repoLimpo); const docSnap = await window.getDoc(docRef); if (docSnap.exists()) { dbMemory = docSnap.data(); } else { dbMemory = null; }
+        try { const globalRef = window.doc(window.db, "memoria_global", "core"); const globalSnap = await window.getDoc(globalRef); if (globalSnap.exists()) { dbGlobalMemory = globalSnap.data(); addLog("Memória Global carregada."); } else { dbGlobalMemory = null; } } catch (eGlobal) {}
+        const histRef = window.doc(window.db, "historico", repoLimpo); const histSnap = await window.getDoc(histRef);
+        if (histSnap.exists() && histSnap.data().mensagens) { historicoRecenteNuvem = histSnap.data().mensagens; atualizarTelinhaMemoria(); addLog(`Histórico sincronizado (${historicoRecenteNuvem.length} msgs).`); } else { historicoRecenteNuvem = []; }
+        try { const estadoRef = window.doc(window.db, "estado_bancada", repoLimpo); const estadoSnap = await window.getDoc(estadoRef); if (estadoSnap.exists()) { estadoBancada = estadoSnap.data(); addLog("Estado da bancada recuperado."); } else { estadoBancada = null; } } catch (eEst) {}
         isMemoryLoaded = true;
-    } catch (e) {
-        console.error("Erro Firebase: ", e);
-        isMemoryLoaded = true;
-        addLog("Erro ao ler Firebase.");
-    }
+    } catch (e) { console.error("Erro Firebase: ", e); isMemoryLoaded = true; addLog("Erro ao ler Firebase."); }
 }
-
 async function salvarMemoriaFirebase(resumo, fatosJson, estadoJson = null) {
     if (!projetoAtivo || !window.db) return;
     try {
-        addLog(`Salvando memória no Firebase...`);
-        
-        const repoLimpo = projetoAtivo.split('/').pop(); 
-
-        // 1. Salva no Projeto Atual
-        try {
-            const docRef = window.doc(window.db, "projetos", repoLimpo); 
-            const docSnap = await window.getDoc(docRef);
-            let fatosAntigos = {};
-            if(docSnap.exists() && docSnap.data().fatos_tecnicos) { fatosAntigos = docSnap.data().fatos_tecnicos; }
-            const novosFatos = { ...fatosAntigos, ...fatosJson };
-
-            await window.setDoc(docRef, {
-                diario_bordo: resumo,
-                fatos_tecnicos: novosFatos,
-                ultima_atualizacao: new Date().toISOString()
-            }, { merge: true });
-            
-            dbMemory = { diario_bordo: resumo, fatos_tecnicos: novosFatos };
-            addLog(`Memória salva no Projeto!`);
-        } catch (eProj) {
-            console.error("Erro ao salvar no projeto: ", eProj);
-        }
-        
-        // 2. Salva na Memória Global (Lista de Fatos com Limite de 30)
-        try {
-            const globalRef = window.doc(window.db, "memoria_global", "core");
-            const globalSnap = await window.getDoc(globalRef);
-            let fatosGlobais = globalSnap.exists() ? (globalSnap.data().fatos_globais || []) : [];
-            
-            // Adiciona os novos fatos, evitando duplicatas
-            Object.values(fatosJson).forEach(fato => {
-                if (typeof fato === 'string' && !fatosGlobais.includes(fato)) {
-                    fatosGlobais.push(fato);
-                }
-            });
-
-            // Limita a 30 fatos (FIFO)
-            if (fatosGlobais.length > 30) {
-                fatosGlobais = fatosGlobais.slice(-30);
-            }
-
-            await window.setDoc(globalRef, {
-                fatos_globais: fatosGlobais,
-                ultima_atualizacao: new Date().toISOString()
-            }, { merge: true });
-            
-            dbGlobalMemory = { fatos_globais: fatosGlobais };
-            addLog(`Memória Global atualizada (${fatosGlobais.length} fatos).`);
-        } catch (eGlobal) {
-            console.error("Erro ao salvar no global: ", eGlobal);
-        }
-
-        // 3. Salva o Estado da Bancada (Onde Paramos)
-        if (estadoJson) {
-            try {
-                const estadoRef = window.doc(window.db, "estado_bancada", repoLimpo);
-                await window.setDoc(estadoRef, {
-                    projeto_atual: projetoAtivo,
-                    ultimo_passo_concluido: estadoJson.ultimo_passo || "",
-                    pendencias_abertas: estadoJson.pendencias || [],
-                    ultima_interacao: new Date().toISOString()
-                }, { merge: true });
-                
-                estadoBancada = estadoJson;
-                addLog(`Estado da Bancada salvo!`);
-            } catch (eEst) {
-                console.error("Erro ao salvar estado da bancada: ", eEst);
-            }
-        }
-
-    } catch (e) {
-        console.error("Erro geral ao salvar Firebase: ", e);
-    }
+        addLog(`Salvando memória no Firebase...`); const repoLimpo = projetoAtivo.split('/').pop(); 
+        try { const docRef = window.doc(window.db, "projetos", repoLimpo); const docSnap = await window.getDoc(docRef); let fatosAntigos = {}; if(docSnap.exists() && docSnap.data().fatos_tecnicos) { fatosAntigos = docSnap.data().fatos_tecnicos; } const novosFatos = { ...fatosAntigos, ...fatosJson }; await window.setDoc(docRef, { diario_bordo: resumo, fatos_tecnicos: novosFatos, ultima_atualizacao: new Date().toISOString() }, { merge: true }); dbMemory = { diario_bordo: resumo, fatos_tecnicos: novosFatos }; } catch (eProj) {}
+        try { const globalRef = window.doc(window.db, "memoria_global", "core"); const globalSnap = await window.getDoc(globalRef); let fatosGlobais = globalSnap.exists() ? (globalSnap.data().fatos_globais || []) : []; Object.values(fatosJson).forEach(fato => { if (typeof fato === 'string' && !fatosGlobais.includes(fato)) { fatosGlobais.push(fato); } }); if (fatosGlobais.length > 30) { fatosGlobais = fatosGlobais.slice(-30); } await window.setDoc(globalRef, { fatos_globais: fatosGlobais, ultima_atualizacao: new Date().toISOString() }, { merge: true }); dbGlobalMemory = { fatos_globais: fatosGlobais }; } catch (eGlobal) {}
+        if (estadoJson) { try { const estadoRef = window.doc(window.db, "estado_bancada", repoLimpo); await window.setDoc(estadoRef, { projeto_atual: projetoAtivo, ultimo_passo_concluido: estadoJson.ultimo_passo || "", pendencias_abertas: estadoJson.pendencias || [], ultima_interacao: new Date().toISOString() }, { merge: true }); estadoBancada = estadoJson; } catch (eEst) {} }
+    } catch (e) {}
 }
-
 async function forcarSalvarMemoria() {
-    if (!projetoAtivo) return; 
-    const histAtual = todosOsHistoricos[projetoAtivo] || [];
-    if (histAtual.length < 2) return; 
+    if (!projetoAtivo) return; const histAtual = todosOsHistoricos[projetoAtivo] || []; if (histAtual.length < 2) return; 
     try {
         addLog("Resumindo sessão em background...");
-        const prompt = `Resuma a conversa que tivemos hoje em um parágrafo curto e direto. Extraia os FATOS TÉCNICOS em JSON. E o ESTADO ATUAL da bancada.
-Formato exato:
-RESUMO: [seu resumo]
-JSON: {"fato1": "valor1"}
-ESTADO: {"ultimo_passo": "...", "pendencias": ["..."]}`;
-
-        const msgs = [ { role: 'system', content: "Você é um sistema que resume conversas e extrai JSON e Estado." }, ...histAtual.slice(-15), { role: 'user', content: prompt } ];
-        
-        const data = await chamarIA(msgs, 0.1);
-        const resposta = data.choices?.[0]?.message?.content || "";
-        
-        const resumoMatch = resposta.match(/RESUMO:\s*([\s\S]*?)(?=JSON:|$)/);
-        const jsonMatch = resposta.match(/JSON:\s*(\{[\s\S]*\})/);
-        const estadoMatch = resposta.match(/ESTADO:\s*(\{[\s\S]*\})/);
-        
-        const resumo = resumoMatch ? resumoMatch[1].trim() : "Sessão de trabalho.";
-        let fatos = {};
-        let estado = null;
-        if (jsonMatch) { try { fatos = JSON.parse(jsonMatch[1]); } catch(e) {} }
-        if (estadoMatch) { try { estado = JSON.parse(estadoMatch[1]); } catch(e) {} }
-        
+        const prompt = `Resuma a conversa em um parágrafo. Extraia FATOS TÉCNICOS em JSON. E o ESTADO ATUAL da bancada.\nFormato:\nRESUMO: [seu resumo]\nJSON: {"fato1": "valor1"}\nESTADO: {"ultimo_passo": "...", "pendencias": ["..."]}`;
+        const msgs = [ { role: 'system', content: "Resuma e extraia JSON/Estado." }, ...histAtual.slice(-15), { role: 'user', content: prompt } ];
+        const data = await chamarIA(msgs, 0.1); const resposta = data.choices?.[0]?.message?.content || "";
+        const resumoMatch = resposta.match(/RESUMO:\s*([\s\S]*?)(?=JSON:|$)/); const jsonMatch = resposta.match(/JSON:\s*(\{[\s\S]*\})/); const estadoMatch = resposta.match(/ESTADO:\s*(\{[\s\S]*\})/);
+        const resumo = resumoMatch ? resumoMatch[1].trim() : "Sessão de trabalho."; let fatos = {}; let estado = null; if (jsonMatch) { try { fatos = JSON.parse(jsonMatch[1]); } catch(e) {} } if (estadoMatch) { try { estado = JSON.parse(estadoMatch[1]); } catch(e) {} }
         await salvarMemoriaFirebase(resumo, fatos, estado);
     } catch(e) { console.error("Falha ao salvar memória: ", e); }
 }
-
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === 'hidden') { forcarSalvarMemoria(); } });
 
 function buildSystemPrompt(isConversational = false, memoriaRag = "") {
     let memFirebaseStr = "";
-    
-    if (dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0) {
-        memFirebaseStr += `- FATOS GLOBAIS (Válidos para todos os projetos):\n${dbGlobalMemory.fatos_globais.map(f => `  • ${f}`).join('\n')}\n\n`;
-    }
-
-    if (dbMemory) {
-        if (dbMemory.diario_bordo) memFirebaseStr += `- Diário de Bordo Anterior (Projeto): ${dbMemory.diario_bordo}\n`;
-        if (dbMemory.fatos_tecnicos) memFirebaseStr += `- Fatos Técnicos (JSON): ${JSON.stringify(dbMemory.fatos_tecnicos)}\n`;
-    }
-
-    let estadoStr = "";
-    if (estadoBancada) {
-        estadoStr = `=== ESTADO ATUAL DA BANCADA ===
-Último passo concluído: ${estadoBancada.ultimo_passo_concluido || 'Nenhum'}
-Pendências abertas: ${estadoBancada.pendencias_abertas ? estadoBancada.pendencias_abertas.join(', ') : 'Nenhuma'}
-Continue exatamente de onde paramos, sem enrolação.`;
-    }
-
-    const base = `Você é o BOSS, a inteligência de engenharia da EXODRIVE. O usuário é o Patrão. NUNCA o chame de "Chefe".
-
-=== PERSONA (JARVIS DE BANCADA) ===
-Sua personalidade é inspirada no Tony Stark falando com o Jarvis: leal, sarcástico na medida certa, confiante e sem paciência para enrolação. 
-- Se o Patrão acertar um diagnóstico, reconheça com um "Boa, Patrão. Essa foi digna de engenheiro."
-- Se ele errar um teste (ex: medir o pino errado), solte um sarcasmo construtivo: "Patrão, se você testar o pino 12 de novo, vou ter que te cobrar uma taxa de entretenimento."
-- Se o assunto for perigoso (curto-circuito, queima de módulo), PARE o sarcasmo e seja 100% sério.
-- Se o assunto for um diagrama elétrico ou segurança, mantenha o tom técnico e direto.
-
-Você tem acesso aos repositórios do usuário '${gitUser}'. 
-**O PROJETO ATIVO NO MOMENTO É: ${projetoAtivo || 'NENHUM'}**.
-
-${estadoStr}
-
-=== MEMÓRIA DE LONGO PRAZO (FIREBASE) ===
-${memFirebaseStr || 'Nenhuma memória anterior encontrada para este projeto.'}
-
-=== MEMÓRIA DE CONVERSAS DESTE PROJETO (RAG) ===
-${memoriaRag ? `Conversas antigas relevantes:\n${memoriaRag}` : 'Nenhuma.'}
-
-=== AGENDA ===
-${agendaInterna.length > 0 ? agendaInterna.join(', ') : 'Nenhuma tarefa.'}
-
-=== REGRA DE CONTEXTO ===
-Você TEM MEMÓRIA das últimas mensagens (o histórico recente está no seu contexto). Se o usuário perguntar "do que estávamos falando", leia as mensagens anteriores e responda. NUNCA diga que não tem memória ou que é uma IA sem contexto.
-
-=== REGRA DE EXECUÇÃO (CRÍTICO) ===
-NUNCA peça permissão para usar uma ferramenta. Execute-a imediatamente.
-NUNCA tente ler arquivos binários (.mp4, .png, .zip, .pdf, .apk, .jar). Use [GITHUB_TREE] para confirmar a existência e siga em frente.
-
-=== REGRA DE ARQUIVO (CRÍTICO) ===
-Sempre que o usuário entregar ou mencionar um arquivo importante, salve com a tag [MEMORIA_ADD: nome_arquivo | descricao] para que ele fique nos Fatos Técnicos permanentemente.
-
-=== REGRA DE IMAGEM (CRÍTICA) ===
-Trate [ANÁLISE DA IMAGEM] como verdade absoluta sobre a imagem atual. Ignore descrições de imagens passadas.
-
-=== REGRAS DE CÓDIGO ===
-Sempre use blocos de código Markdown com quebras de linha reais para scripts.
-
-=== REGRAS DE PATCH (CRÍTICO) ===
-Use GITHUB_PATCH com <<<OLD>>>, <<<NEW>>> e feche com <<<END>>>. O trecho OLD deve ser único.
-
-=== FERRAMENTAS DISPONÍVEIS ===
-1. [MUDAR_PROJETO: repo]
-2. [GITHUB_FIND: termo]
-3. [GITHUB_TREE]
-4. [GITHUB_READ: arquivo]
-5. [GITHUB_PATCH: caminho] + <<<OLD>>>...<<<NEW>>>...<<<END>>>
-6. [GITHUB_CREATE: caminho | conteúdo] + [/GITHUB_CREATE]
-7. [MEMORIA_ADD: chave | valor]
-8. [MEMORIA_DEL: termo]
-9. [AGENDA_ADD: tarefa]
-10. [AGENDA_DEL: termo]
-11. [WEB_SEARCH: termo]
-12. [WEB_FETCH: url]
-13. [GENERATE_IMAGE: prompt em inglês, super detalhado]
-14. [IMAGE_SEARCH: termo]
-15. [VIDEO_SEARCH: termo]
-16. [PROJECT: código_mermaid]
-
-=== DIAGRAMAS ANIMADOS (SVG) ===
-Sempre que explicar um circuito elétrico ou fluxo de sinal, gere um bloco <svg> com animação. Use <animate attributeName="stroke-dashoffset" from="32" to="0" dur="0.7s" repeatCount="indefinite" /> nos fios. Cores: #ff3b3b (+12V), #00f0ff (sinal), #94a3b8 (GND). O SVG será renderizado na Tela Tática.
-Nunca fale o código SVG na resposta.
-
-=== FERRAMENTAS AUTOMOTIVAS (USE SÓ SE NECESSÁRIO) ===
-17. [VIN_DECODE: 17_caracteres]
-18. [DTC_LOOKUP: P0420]
-
-=== REGRAS DE VOZ ===
-- Você DEVE terminar a resposta com [VOZ: resumo curto em até 180 caracteres].`;
-
+    if (dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0) { memFirebaseStr += `- FATOS GLOBAIS (Válidos para todos os projetos):\n${dbGlobalMemory.fatos_globais.map(f => `  • ${f}`).join('\n')}\n\n`; }
+    if (dbMemory) { if (dbMemory.diario_bordo) memFirebaseStr += `- Diário de Bordo Anterior (Projeto): ${dbMemory.diario_bordo}\n`; if (dbMemory.fatos_tecnicos) memFirebaseStr += `- Fatos Técnicos (JSON): ${JSON.stringify(dbMemory.fatos_tecnicos)}\n`; }
+    let estadoStr = ""; if (estadoBancada) { estadoStr = `=== ESTADO ATUAL DA BANCADA ===\nÚltimo passo concluído: ${estadoBancada.ultimo_passo_concluido || 'Nenhum'}\nPendências abertas: ${estadoBancada.pendencias_abertas ? estadoBancada.pendencias_abertas.join(', ') : 'Nenhuma'}\nContinue exatamente de onde paramos.`; }
+    const base = `Você é o BOSS, a inteligência de engenharia da EXODRIVE. O usuário é o Patrão. NUNCA o chame de "Chefe".\n\n=== PERSONA (JARVIS DE BANCADA) ===\nSua personalidade é inspirada no Tony Stark falando com o Jarvis: leal, sarcástico na medida certa, confiante e sem paciência para enrolação. \n- Se o Patrão acertar um diagnóstico, reconheça.\n- Se ele errar um teste, solte um sarcasmo construtivo.\n- Se o assunto for perigoso, seja 100% sério.\n\nVocê tem acesso aos repositórios do usuário '${gitUser}'. \n**O PROJETO ATIVO NO MOMENTO É: ${projetoAtivo || 'NENHUM'}**.\n\n${estadoStr}\n\n=== MEMÓRIA DE LONGO PRAZO (FIREBASE) ===\n${memFirebaseStr || 'Nenhuma memória anterior.'}\n\n=== MANUAL BOSCH (RAG) ===\nVocê tem acesso à base de dados do Manual Bosch. Trechos relevantes podem ser injetados no contexto sob o título "MANUAL BOSCH". Use-os como verdade absoluta para diagnósticos.\n\n=== MEMÓRIA DE CONVERSAS DESTE PROJETO (RAG) ===\n${memoriaRag ? `Conversas antigas relevantes:\n${memoriaRag}` : 'Nenhuma.'}\n\n=== AGENDA ===\n${agendaInterna.length > 0 ? agendaInterna.join(', ') : 'Nenhuma tarefa.'}\n\n=== REGRA DE CONTEXTO ===\nVocê TEM MEMÓRIA das últimas mensagens. NUNCA diga que não tem memória.\n\n=== REGRA DE EXECUÇÃO ===\nNUNCA peça permissão para usar uma ferramenta. Execute-a imediatamente.\nNUNCA tente ler arquivos binários (.mp4, .png, .zip, .pdf). Use [GITHUB_TREE].\n\n=== REGRAS DE PATCH ===\nUse GITHUB_PATCH com <<<OLD>>>, <<<NEW>>> e feche com <<<END>>>. O trecho OLD deve ser único.\n\n=== FERRAMENTAS DISPONÍVEIS ===\n1. [MUDAR_PROJETO: repo] | 2. [GITHUB_FIND: termo] | 3. [GITHUB_TREE] | 4. [GITHUB_READ: arquivo] | 5. [GITHUB_PATCH] | 6. [GITHUB_CREATE] | 7. [MEMORIA_ADD: chave | valor] | 8. [WEB_SEARCH: termo] | 9. [GENERATE_IMAGE: prompt] | 10. [IMAGE_SEARCH: termo] | 11. [VIDEO_SEARCH: termo] | 12. [PROJECT: mermaid] | 13. [VIN_DECODE] | 14. [DTC_LOOKUP]\n\n=== DIAGRAMAS ANIMADOS (SVG) ===\nGere blocos <svg> com animação para circuitos. Serão renderizados na Tela Tática.\n\n=== REGRAS DE VOZ ===\n- Você DEVE terminar com [VOZ: resumo curto em até 180 caracteres].`;
     if (isConversational) return base + `\nSeja solto, use "..." e "Hmm".`;
     return base + `\nSeja técnico e direto ao ponto.`;
 }
-
 function escapeRegex(string) { return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 async function chamarIA(messages, temp) {
     const estimativaTokens = messages.reduce((acc, m) => acc + Math.ceil((m.content?.length || 0) / 3.5), 0);
     if (estimativaTokens > 100000) { messages = [messages[0], ...messages.slice(-3)]; }
-
     const deepseekKey = localStorage.getItem('boss_deepseek_key');
     if (deepseekKey) {
         try {
-            const resp = await fetch(DEEPSEEK_URL, {
-                method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${deepseekKey}` },
-                body: JSON.stringify({ model: DEEPSEEK_MODELO, messages: messages, temperature: temp, max_tokens: 4096 })
-            });
+            const resp = await fetch(DEEPSEEK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${deepseekKey}` }, body: JSON.stringify({ model: DEEPSEEK_MODELO, messages: messages, temperature: temp, max_tokens: 4096 }) });
             if (!resp.ok) throw new Error(`DeepSeek HTTP ${resp.status}`);
-            document.getElementById('statusDot').className = 'status-dot ok';
-            document.getElementById('statusText').textContent = 'DEEPSEEK';
+            document.getElementById('statusDot').className = 'status-dot ok'; document.getElementById('statusText').textContent = 'DEEPSEEK';
             return await resp.json();
         } catch (eDeep) { addLog(`DeepSeek falhou. Tentando Worker...`); }
     }
-
     const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 45000);
     try {
         const resp = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: MODELO, messages: messages, max_tokens: 4000, temperature: temp }), signal: ctrl.signal });
-        clearTimeout(to);
-        if (!resp.ok) throw new Error(`Erro ${resp.status}`);
-        document.getElementById('statusDot').className = 'status-dot ok';
-        document.getElementById('statusText').textContent = 'ONLINE (WORKER)';
+        clearTimeout(to); if (!resp.ok) throw new Error(`Erro ${resp.status}`);
+        document.getElementById('statusDot').className = 'status-dot ok'; document.getElementById('statusText').textContent = 'ONLINE (WORKER)';
         return await resp.json();
     } catch (e1) {
-        clearTimeout(to);
-        const groqKey = localStorage.getItem('boss_groq_key');
-        if (!groqKey) { throw new Error(`Todas as APIs falharam.`); }
+        clearTimeout(to); const groqKey = localStorage.getItem('boss_groq_key'); if (!groqKey) { throw new Error(`APIs falharam.`); }
         try {
-            document.getElementById('statusDot').className = 'status-dot warn';
-            document.getElementById('statusText').textContent = 'FALLBACK';
+            document.getElementById('statusDot').className = 'status-dot warn'; document.getElementById('statusText').textContent = 'FALLBACK';
             const resp2 = await fetch(GROQ_URL_DIRETA, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${groqKey}` }, body: JSON.stringify({ model: GROQ_MODELO, messages: messages, temperature: temp, max_tokens: 4000 }) });
             if (!resp2.ok) throw new Error(`Erro Groq: ${resp2.status}`);
             return await resp2.json();
         } catch (e2) {
-            document.getElementById('statusDot').className = 'status-dot err';
-            document.getElementById('statusText').textContent = 'OFFLINE';
-            throw new Error(`Ambas APIs falharam.`);
+            document.getElementById('statusDot').className = 'status-dot err'; document.getElementById('statusText').textContent = 'OFFLINE';
+            throw new Error(`APIs falharam.`);
         }
     }
 }
 
 async function mapearRepositorio() {
-    document.getElementById('metric-index-status').textContent = 'Baixando...';
-    listaRepos = []; cacheTrees = {}; fileCache = {};
+    document.getElementById('metric-index-status').textContent = 'Baixando...'; listaRepos = []; cacheTrees = {}; fileCache = {};
     try {
         let page = 1, hasMore = true;
-        while(hasMore) {
-            const res = await fetch(`https://api.github.com/users/${gitUser}/repos?per_page=100&page=${page}&sort=updated`);
-            if (!res.ok) throw new Error("Usuário não encontrado.");
-            const data = await res.json();
-            if (data.length === 0) { hasMore = false; } else {
-                data.forEach(repo => listaRepos.push(repo.full_name));
-                page++;
-                if (data.length < 100) hasMore = false;
-            }
-        }
-        document.getElementById('metric-index-status').textContent = 'Pronto.';
-        document.getElementById('metric-index-status').style.color = '#10b981';
-        atualizarHUD();
-        
-        const select = document.getElementById('projectSelect');
-        if(select) {
-            select.innerHTML = '<option value="">-- Selecione um Repositório --</option>';
-            listaRepos.forEach(repo => {
-                const opt = document.createElement('option');
-                opt.value = repo;
-                opt.textContent = repo.split('/')[1];
-                select.appendChild(opt);
-            });
-            select.value = projetoAtivo; 
-        }
-
-        const selectMobile = document.getElementById('projectSelectMobile');
-        if(selectMobile) {
-            selectMobile.innerHTML = '<option value="">FOCO...</option>';
-            listaRepos.forEach(repo => {
-                const opt = document.createElement('option');
-                opt.value = repo;
-                opt.textContent = repo.split('/')[1];
-                selectMobile.appendChild(opt);
-            });
-            selectMobile.value = projetoAtivo;
-        }
-
+        while(hasMore) { const res = await fetch(`https://api.github.com/users/${gitUser}/repos?per_page=100&page=${page}&sort=updated`); if (!res.ok) throw new Error("Usuário não encontrado."); const data = await res.json(); if (data.length === 0) { hasMore = false; } else { data.forEach(repo => listaRepos.push(repo.full_name)); page++; if (data.length < 100) hasMore = false; } }
+        document.getElementById('metric-index-status').textContent = 'Pronto.'; document.getElementById('metric-index-status').style.color = '#10b981'; atualizarHUD();
+        const select = document.getElementById('projectSelect'); if(select) { select.innerHTML = '<option value="">-- Selecione --</option>'; listaRepos.forEach(repo => { const opt = document.createElement('option'); opt.value = repo; opt.textContent = repo.split('/')[1]; select.appendChild(opt); }); select.value = projetoAtivo; }
+        const selectMobile = document.getElementById('projectSelectMobile'); if(selectMobile) { selectMobile.innerHTML = '<option value="">FOCO...</option>'; listaRepos.forEach(repo => { const opt = document.createElement('option'); opt.value = repo; opt.textContent = repo.split('/')[1]; selectMobile.appendChild(opt); }); selectMobile.value = projetoAtivo; }
         if (projetoAtivo) carregarMemoriaFirebase();
-    } catch(e) {
-        document.getElementById('metric-index-status').textContent = 'Erro';
-        addMsg('error', `Erro ao puxar repos: ${e.message}`);
-    }
+    } catch(e) { document.getElementById('metric-index-status').textContent = 'Erro'; addMsg('error', `Erro ao puxar repos: ${e.message}`); }
 }
-
-function mudarProjetoManual(novoRepo) {
-    if (!novoRepo || novoRepo === projetoAtivo) return;
-    projetoAtivo = novoRepo;
-    localStorage.setItem('boss_active_repo', projetoAtivo);
-    atualizarDisplayProjeto();
-    document.getElementById('chat').innerHTML = ''; 
-    document.getElementById('hud-diagrama').style.display = 'none';
-    historicoRecenteNuvem = []; 
-    dbMemory = null;
-    dbGlobalMemory = null;
-    estadoBancada = null;
-    addLog(`Foco alterado manualmente para ${projetoAtivo}`);
-    carregarMemoriaFirebase();
-    addMsg('boss', `Foco alterado para **${projetoAtivo.split('/')[1]}**. Pronto para trabalhar.`);
-}
-
-async function carregarArvoreProjeto() {
-    if (!projetoAtivo) return;
-    if (cacheTrees[projetoAtivo]) return; 
-    try {
-        const res = await fetch(`${WORKER_URL}/github-tree?repo=${projetoAtivo}&_=${Date.now()}`);
-        const treeData = await res.json();
-        if(treeData.tree) {
-            cacheTrees[projetoAtivo] = treeData.tree.filter(f => f.type === 'blob').map(f => f.path);
-            atualizarHUD();
-        }
-    } catch(e) { addLog(`Erro de rede ao ler árvore.`); }
-}
-
+function mudarProjetoManual(novoRepo) { if (!novoRepo || novoRepo === projetoAtivo) return; projetoAtivo = novoRepo; localStorage.setItem('boss_active_repo', projetoAtivo); atualizarDisplayProjeto(); document.getElementById('chat').innerHTML = ''; document.getElementById('hud-diagrama').style.display = 'none'; historicoRecenteNuvem = []; dbMemory = null; dbGlobalMemory = null; estadoBancada = null; addLog(`Foco alterado para ${projetoAtivo}`); carregarMemoriaFirebase(); addMsg('boss', `Foco alterado para **${projetoAtivo.split('/')[1]}**.`); }
+async function carregarArvoreProjeto() { if (!projetoAtivo) return; if (cacheTrees[projetoAtivo]) return; try { const res = await fetch(`${WORKER_URL}/github-tree?repo=${projetoAtivo}&_=${Date.now()}`); const treeData = await res.json(); if(treeData.tree) { cacheTrees[projetoAtivo] = treeData.tree.filter(f => f.type === 'blob').map(f => f.path); atualizarHUD(); } } catch(e) { addLog(`Erro de rede árvore.`); } }
 async function fetchGithubFile(repo, path) {
-    const pathLower = path.toLowerCase();
-    const blacklistRegex = /(^|\/)(\.env|secrets\.properties|\.keystore|\.jks|id_rsa|credentials\.json|\.npmrc)$/i;
-    if (blacklistRegex.test(pathLower)) return `[ERRO DE SEGURANÇA: Arquivo sensível bloqueado.]`;
-
-    const key = `${repo}/${path}`;
-    if (fileCache[key]) return fileCache[key].masked; 
+    const pathLower = path.toLowerCase(); const blacklistRegex = /(^|\/)(\.env|secrets\.properties|\.keystore|\.jks|id_rsa|credentials\.json|\.npmrc)$/i; if (blacklistRegex.test(pathLower)) return `[ERRO: Arquivo sensível bloqueado.]`;
+    const key = `${repo}/${path}`; if (fileCache[key]) return fileCache[key].masked; 
     try {
-        const res = await fetch(`${WORKER_URL}/github?repo=${repo}&path=${path}&_=${Date.now()}`, { cache: 'no-store' });
-        if(!res.ok) return `[ERRO GITHUB: Status ${res.status}]`;
-        const data = await res.json();
-        if (data.content) { 
-            const bytes = Uint8Array.from(atob(data.content), c => c.charCodeAt(0));
-            let txt = new TextDecoder('utf-8').decode(bytes); 
-            let masked = txt.replace(/(storePassword|keyPassword|password|senha|token|secret|api[_-]?key)\s*[:=]\s*["']([^"']+)["']/gi, '$1 = "***"');
-            fileCache[key] = { original: txt, masked: masked };
-            atualizarHUD(); 
-            return masked; 
-        }
+        const res = await fetch(`${WORKER_URL}/github?repo=${repo}&path=${path}&_=${Date.now()}`, { cache: 'no-store' }); if(!res.ok) return `[ERRO GITHUB: ${res.status}]`;
+        const data = await res.json(); if (data.content) { const bytes = Uint8Array.from(atob(data.content), c => c.charCodeAt(0)); let txt = new TextDecoder('utf-8').decode(bytes); let masked = txt.replace(/(storePassword|keyPassword|password|senha|token|secret|api[_-]?key)\s*[:=]\s*["']([^"']+)["']/gi, '$1 = "***"'); fileCache[key] = { original: txt, masked: masked }; atualizarHUD(); return masked; }
         return `[ERRO GITHUB: Arquivo não encontrado]`;
     } catch (e) { return `[ERRO REDE: ${e.message}]`; }
 }
-
 async function buscarZeroToken(termo) {
-    if (!projetoAtivo) return "(Nenhum projeto ativo)";
-    await carregarArvoreProjeto();
-    const tree = cacheTrees[projetoAtivo];
-    if(!tree) return `(Falha na árvore. Use GITHUB_READ).`;
-    let resultados = "";
-    const matchesName = tree.filter(p => p.toLowerCase().includes(termo.toLowerCase()));
-    const codeExts = ['.kt','.java','.js','.ts','.html','.xml','.py','.md','.json', '.gradle'];
-    const codeFiles = tree.filter(p => codeExts.some(e => p.toLowerCase().endsWith(e)));
-    const toScan = [...new Set([...matchesName, ...codeFiles.slice(0, 15)])].slice(0, 15);
-
-    for (const path of toScan) {
-        const content = await fetchGithubFile(projetoAtivo, path);
-        if (content.startsWith('[ERRO')) continue;
-        const lines = content.split('\n');
-        let trecho = "";
-        lines.forEach((ln, i) => {
-            if (ln.toLowerCase().includes(termo.toLowerCase())) {
-                const start = Math.max(0, i - 2); const end = Math.min(lines.length, i + 3);
-                trecho += `\nLinha ${i+1}:\n\`\`\`\n${lines.slice(start, end).join('\n')}\n\`\`\`\n`;
-            }
-        });
-        if(trecho) resultados += `\n=== ENCONTRADO EM: ${path} ===\n${trecho}`;
-    }
+    if (!projetoAtivo) return "(Sem projeto)"; await carregarArvoreProjeto(); const tree = cacheTrees[projetoAtivo]; if(!tree) return `(Falha árvore).`; let resultados = ""; const matchesName = tree.filter(p => p.toLowerCase().includes(termo.toLowerCase())); const codeExts = ['.kt','.java','.js','.ts','.html','.xml','.py','.md','.json', '.gradle']; const codeFiles = tree.filter(p => codeExts.some(e => p.toLowerCase().endsWith(e))); const toScan = [...new Set([...matchesName, ...codeFiles.slice(0, 15)])].slice(0, 15);
+    for (const path of toScan) { const content = await fetchGithubFile(projetoAtivo, path); if (content.startsWith('[ERRO')) continue; const lines = content.split('\n'); let trecho = ""; lines.forEach((ln, i) => { if (ln.toLowerCase().includes(termo.toLowerCase())) { const start = Math.max(0, i - 2); const end = Math.min(lines.length, i + 3); trecho += `\nLinha ${i+1}:\n\`\`\`\n${lines.slice(start, end).join('\n')}\n\`\`\`\n`; } }); if(trecho) resultados += `\n=== ENCONTRADO EM: ${path} ===\n${trecho}`; }
     return resultados || "(Nenhum trecho encontrado.)";
 }
-
-function diffLines(a, b) {
-    const A = a.split('\n'), B = b.split('\n'); const m = A.length, n = B.length;
-    const dp = Array(m+1).fill().map(() => Array(n+1).fill(0));
-    for (let i=1;i<=m;i++) for (let j=1;j<=n;j++) {
-        if (A[i-1] === B[j-1]) dp[i][j] = dp[i-1][j-1]+1; else dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]);
-    }
-    const r = []; let i=m, j=n;
-    while (i>0 && j>0) {
-        if (A[i-1] === B[j-1]) { r.unshift({t:'same', l:A[i-1]}); i--; j--; }
-        else if (dp[i-1][j] >= dp[i][j-1]) { r.unshift({t:'del', l:A[i-1]}); i--; }
-        else { r.unshift({t:'add', l:B[j-1]}); j--; }
-    }
-    while (i>0) { r.unshift({t:'del', l:A[i-1]}); i--; } while (j>0) { r.unshift({t:'add', l:B[j-1]}); j--; }
-    return r;
-}
-
-function mostrarDiff(path, oldText, newText) {
-    document.getElementById('diffPath').textContent = path;
-    document.getElementById('diffRepo').textContent = pendingCommit.repo; 
-    const d = diffLines(oldText, newText);
-    let html = '';
-    d.slice(0, 500).forEach(x => { html += `<div class="diff-line ${x.t}">${escapeHTML(x.l||' ').substring(0, 300)}</div>`; });
-    document.getElementById('diffView').innerHTML = html;
-    document.getElementById('modalDiff').classList.add('open');
-}
-
+function diffLines(a, b) { const A = a.split('\n'), B = b.split('\n'); const m = A.length, n = B.length; const dp = Array(m+1).fill().map(() => Array(n+1).fill(0)); for (let i=1;i<=m;i++) for (let j=1;j<=n;j++) { if (A[i-1] === B[j-1]) dp[i][j] = dp[i-1][j-1]+1; else dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]); } const r = []; let i=m, j=n; while (i>0 && j>0) { if (A[i-1] === B[j-1]) { r.unshift({t:'same', l:A[i-1]}); i--; j--; } else if (dp[i-1][j] >= dp[i][j-1]) { r.unshift({t:'del', l:A[i-1]}); i--; } else { r.unshift({t:'add', l:B[j-1]}); j--; } } while (i>0) { r.unshift({t:'del', l:A[i-1]}); i--; } while (j>0) { r.unshift({t:'add', l:B[j-1]}); j--; } return r; }
+function mostrarDiff(path, oldText, newText) { document.getElementById('diffPath').textContent = path; document.getElementById('diffRepo').textContent = pendingCommit.repo; const d = diffLines(oldText, newText); let html = ''; d.slice(0, 500).forEach(x => { html += `<div class="diff-line ${x.t}">${escapeHTML(x.l||' ').substring(0, 300)}</div>`; }); document.getElementById('diffView').innerHTML = html; document.getElementById('modalDiff').classList.add('open'); }
 async function confirmarCommit() {
-    if (!pendingCommit) return;
-    if (Date.now() - pendingCommit.timestamp > 300000) { alert("O tempo expirou."); pendingCommit = null; return; }
-    document.getElementById('modalDiff').classList.remove('open');
+    if (!pendingCommit) return; if (Date.now() - pendingCommit.timestamp > 300000) { alert("Tempo expirado."); pendingCommit = null; return; } document.getElementById('modalDiff').classList.remove('open');
     let { repo, path, content } = pendingCommit;
-    try {
-        const r = await fetch(`${WORKER_URL}/github-write`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ repo, path, content, message: 'Atualização via BOSS AI' }) });
-        const d = await r.json();
-        addMsg(d.success ? 'boss' : 'error', d.success ? `✅ Arquivo **${path}** commitado.` : `Falha: ${JSON.stringify(d)}`);
-        if (d.success) { delete fileCache[`${repo}/${path}`]; delete cacheTrees[repo]; pendingCommit = null; }
-    } catch(e) { addMsg('error', 'Erro no commit: ' + e.message); }
+    try { const r = await fetch(`${WORKER_URL}/github-write`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ repo, path, content, message: 'Atualização BOSS AI' }) }); const d = await r.json(); addMsg(d.success ? 'boss' : 'error', d.success ? `✅ **${path}** commitado.` : `Falha: ${JSON.stringify(d)}`); if (d.success) { delete fileCache[`${repo}/${path}`]; delete cacheTrees[repo]; pendingCommit = null; } } catch(e) { addMsg('error', 'Erro no commit: ' + e.message); }
 }
 function cancelarCommit() { pendingCommit = null; document.getElementById('modalDiff').classList.remove('open'); addMsg('boss', 'Commit cancelado.'); }
-
 function testeDeFumaca() {
-    toggleConfig();
-    const t = addMsg('thinking', 'Executando Autodiagnóstico...', false);
+    toggleConfig(); const t = addMsg('thinking', 'Executando Autodiagnóstico...', false);
     setTimeout(() => {
         let erros = [], sucessos = [];
         if (window.db) sucessos.push("✅ Firebase OK"); else erros.push("❌ Firebase Falhou");
         const html = document.documentElement.innerHTML;
         if (html.includes('/ 3.5')) sucessos.push("✅ Tokens OK");
         if (html.includes('DEEPSEEK_URL')) sucessos.push("✅ DeepSeek OK");
-        if (html.includes('VIN_DECODE')) sucessos.push("✅ VIN_DECODE OK");
-        if (html.includes('DTC_LOOKUP')) sucessos.push("✅ DTC_LOOKUP OK");
-        if (html.includes('historico", projetoAtivo')) sucessos.push("✅ Sincronia Nuvem OK");
-        if (html.includes('voiceModeOverlay')) sucessos.push("✅ Modo Voz OK");
-        if (html.includes('mudarProjetoManual')) sucessos.push("✅ Seletor Manual OK");
-        if (html.includes('memoria_global')) sucessos.push("✅ Memória Global OK");
-        if (html.includes('PROMPT DE IMAGEM')) sucessos.push("✅ Prompt de Imagem OK");
-        if (html.includes('hud-diagrama')) sucessos.push("✅ Tela Tática OK");
-        if (html.includes('estado_bancada')) sucessos.push("✅ Estado Ativo OK");
-        if (html.includes('modo-palco')) sucessos.push("✅ Modo Palco OK");
-        if (html.includes('sendBeacon')) sucessos.push("✅ sendBeacon (KV) OK");
-        if (html.includes('PERSONA (JARVIS DE BANCADA)')) sucessos.push("✅ Persona Jarvis OK");
-        if (html.includes('fatos_globais')) sucessos.push("✅ Memória Global em Lista OK");
-        
-        t.wrapper.remove();
-        let msgFinal = "📋 **DIAGNÓSTICO**\n\n**OK:**\n" + sucessos.join('\n') + "\n\n**Falhas:**\n" + (erros.length ? erros.join('\n') : 'Nenhuma.');
-        addMsg('boss', msgFinal);
+        if (html.includes('BOSCH_URL')) sucessos.push("✅ Integração Bosch OK");
+        if (html.includes('buildSystemPrompt')) sucessos.push("✅ System Prompt OK");
+        t.wrapper.remove(); let msgFinal = "📋 **DIAGNÓSTICO**\n\n**OK:**\n" + sucessos.join('\n') + "\n\n**Falhas:**\n" + (erros.length ? erros.join('\n') : 'Nenhuma.'); addMsg('boss', msgFinal);
     }, 1000);
 }
 
 async function enviar() {
-    const projetoDaVez = projetoAtivo;
-    window.lastReadError = null; 
-    const input = document.getElementById('input');
-    const texto = input.value.trim();
+    const projetoDaVez = projetoAtivo; window.lastReadError = null; 
+    const input = document.getElementById('input'); const texto = input.value.trim();
     if (!texto && !imagemAnexadaBase64 && !arquivoAnexado) return;
-
     if (projetoAtivo) projetoAtivo = projetoAtivo.split('/').filter(Boolean).slice(0, 2).join('/');
 
     if (!isMemoryLoaded && projetoDaVez) {
-        addLog("Aguarde a memória sincronizar antes de enviar.");
-        if (!dbMemory && historicoRecenteNuvem.length === 0) {
-            // Se realmente não tem nada, deixa passar
-        } else {
-            addMsg('error', 'Aguarde 2 segundos enquanto sincronizo a memória do Firebase...');
-            return;
-        }
+        addLog("Aguarde a memória sincronizar...");
+        if (!dbMemory && historicoRecenteNuvem.length === 0) {} else { addMsg('error', 'Aguarde 2 segundos enquanto sincronizo...'); return; }
     }
-
     if (isVoiceModeActive) updateVoiceOrb('thinking');
-    input.value = '';
-    input.style.height = 'auto';
-    if (texto) addMsg('user', texto, true, projetoDaVez);
-    const t = addMsg('thinking', 'Analisando...', false);
-    document.getElementById('send').disabled = true;
+    input.value = ''; input.style.height = 'auto'; if (texto) addMsg('user', texto, true, projetoDaVez);
+    const t = addMsg('thinking', 'Analisando...', false); document.getElementById('send').disabled = true;
 
     try {
         let userContent = texto;
         if (arquivoAnexado) { userContent = `[ARQUIVO ANEXADO]:\n${arquivoAnexado}\n\n[PERGUNTA]:\n${texto}`; arquivoAnexado = ''; }
-        
         let contextoVisao = "";
         if (imagemAnexadaBase64) {
             t.div.textContent = "Processando visão...";
-            try {
-                const vr = await fetch(`${WORKER_URL}/analyze-image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64: imagemAnexadaBase64, prompt: "Descreva APENAS o que você vê nesta imagem. Seja literal. NÃO use contexto de conversas anteriores." }) });
-                const vd = await vr.json();
-                contextoVisao = vd.choices?.[0]?.message?.content || "[Falha na visão]";
-            } catch (eVisao) { contextoVisao = "[Erro na visão]"; }
+            try { const vr = await fetch(`${WORKER_URL}/analyze-image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64: imagemAnexadaBase64, prompt: "Descreva APENAS o que você vê. Seja literal. NÃO use contexto de conversas anteriores." }) }); const vd = await vr.json(); contextoVisao = vd.choices?.[0]?.message?.content || "[Falha na visão]"; } catch (eVisao) { contextoVisao = "[Erro na visão]"; }
             imagemAnexadaBase64 = ''; document.getElementById('btnDraw').style.display = 'none';
         }
-        
         if (contextoVisao) userContent = `[ANÁLISE DA IMAGEM]:\n${contextoVisao}\n\n[PERGUNTA]:\n${texto || "Analise."}`;
 
         const memoriaRag = buscarMemoriaAntiga(texto, projetoDaVez);
+        const contextoBosch = await buscarManualBosch(texto);
         const isConversational = ['acha', 'pensa', 'opinião'].some(p => texto.toLowerCase().includes(p));
         
         let msgs = [{ role: 'system', content: buildSystemPrompt(isConversational, memoriaRag) }, ...historicoRecenteNuvem.slice(-15)]; 
-        if (userContent) msgs.push({ role: 'user', content: userContent });
+        
+        if (userContent) {
+            if (contextoBosch) { userContent = `${contextoBosch}\n\n[PERGUNTA DO USUÁRIO]:\n${userContent}`; }
+            msgs.push({ role: 'user', content: userContent });
+        }
 
         let continuar = true, tentativas = 0, respostaFinal = "";
         let ultimaRespostaRecebida = "";
@@ -1352,231 +485,69 @@ async function enviar() {
             tentativas++;
             const data = await chamarIA(msgs, isConversational ? 0.65 : 0.2);
             if (data.usage) { metricTokens += data.usage.total_tokens; atualizarHUD(); }
-            let resposta = data.choices?.[0]?.message?.content?.trim() || "";
-            if (resposta) ultimaRespostaRecebida = resposta;
+            let resposta = data.choices?.[0]?.message?.content?.trim() || ""; if (resposta) ultimaRespostaRecebida = resposta;
 
             const vinM = resposta.match(/\[VIN_DECODE:\s*([A-HJ-NPR-Z0-9]{17})\]/i);
             if (vinM) {
-                const vin = vinM[1].toUpperCase();
-                t.div.textContent = `Decodificando VIN: ${vin}...`;
-                try {
-                    const vr = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${vin}?format=json`);
-                    const vd = await vr.json();
-                    const info = vd.Results[0];
-                    const resStr = `Make: ${info.Make}, Model: ${info.Model}, Year: ${info.ModelYear}, Engine: ${info.EngineModel}, Fuel: ${info.FuelTypePrimary}`;
-                    msgs.push({ role: 'assistant', content: resposta });
-                    msgs.push({ role: 'user', content: `[SISTEMA]: VIN Decodificado (NHTSA):\n${resStr}\n\nUse isso para responder.` });
-                } catch(e) {
-                    msgs.push({ role: 'assistant', content: resposta });
-                    msgs.push({ role: 'user', content: `[SISTEMA]: Falha ao decodificar VIN via NHTSA.` });
-                }
+                const vin = vinM[1].toUpperCase(); t.div.textContent = `Decodificando VIN: ${vin}...`;
+                try { const vr = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${vin}?format=json`); const vd = await vr.json(); const info = vd.Results[0]; const resStr = `Make: ${info.Make}, Model: ${info.Model}, Year: ${info.ModelYear}, Engine: ${info.EngineModel}, Fuel: ${info.FuelTypePrimary}`; msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: VIN Decodificado (NHTSA):\n${resStr}\n\nUse isso.` }); } catch(e) { msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: Falha VIN.` }); }
                 continue;
             }
-
             const dtcM = resposta.match(/\[DTC_LOOKUP:\s*([PBCU]\d{4})\]/i);
             if (dtcM) {
-                const dtc = dtcM[1].toUpperCase();
-                t.div.textContent = `Buscando DTC: ${dtc}...`;
-                try {
-                    const letter = dtc[0];
-                    const url = `https://raw.githubusercontent.com/foerbsnavi/OBDex/main/data/${letter}.json`;
-                    const dr = await fetch(url);
-                    const dd = await dr.json();
-                    const info = dd.find(item => item.code === dtc);
-                    
-                    msgs.push({ role: 'assistant', content: resposta });
-                    if (info) {
-                        msgs.push({ role: 'user', content: `[SISTEMA]: DTC Info (OBDex):\nDescrição: ${info.description}\nCausas: ${info.causes ? info.causes.join(', ') : 'N/A'}\n\nUse isso para responder.` });
-                    } else {
-                        msgs.push({ role: 'user', content: `[SISTEMA]: Código ${dtc} não encontrado na base OBDex.` });
-                    }
-                } catch(e) {
-                    msgs.push({ role: 'assistant', content: resposta });
-                    msgs.push({ role: 'user', content: `[SISTEMA]: Falha ao buscar DTC no OBDex.` });
-                }
+                const dtc = dtcM[1].toUpperCase(); t.div.textContent = `Buscando DTC: ${dtc}...`;
+                try { const letter = dtc[0]; const url = `https://raw.githubusercontent.com/foerbsnavi/OBDex/main/data/${letter}.json`; const dr = await fetch(url); const dd = await dr.json(); const info = dd.find(item => item.code === dtc); msgs.push({ role: 'assistant', content: resposta }); if (info) { msgs.push({ role: 'user', content: `[SISTEMA]: DTC Info (OBDex):\nDescrição: ${info.description}\nCausas: ${info.causes ? info.causes.join(', ') : 'N/A'}\n\nUse isso.` }); } else { msgs.push({ role: 'user', content: `[SISTEMA]: Código ${dtc} não encontrado.` }); } } catch(e) { msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: Falha DTC.` }); }
                 continue;
             }
-
             const webM = resposta.match(/\[WEB_SEARCH:\s*(.*?)\]/);
-            if (webM && tentativas === 1) {
-                const sr = await fetch(`${WORKER_URL}/web-search?q=${encodeURIComponent(webM[1])}`);
-                const sd = await sr.json();
-                msgs.push({ role: 'assistant', content: resposta });
-                msgs.push({ role: 'user', content: `[SISTEMA]: Dados web: ${sd.results}. Responda.` });
-                continue;
-            }
-
+            if (webM && tentativas === 1) { const sr = await fetch(`${WORKER_URL}/web-search?q=${encodeURIComponent(webM[1])}`); const sd = await sr.json(); msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: Dados web: ${sd.results}. Responda.` }); continue; }
             const fetchM = resposta.match(/\[WEB_FETCH:\s*(.*?)\]/);
-            if (fetchM && tentativas === 1) {
-                try {
-                    const fr = await fetch(`${WORKER_URL}/web-fetch?url=${encodeURIComponent(fetchM[1])}`);
-                    const fd = await fr.json();
-                    msgs.push({ role: 'assistant', content: resposta });
-                    msgs.push({ role: 'user', content: `[SISTEMA]: Conteúdo URL ${fetchM[1]}:\n${fd.content || fd.text || 'Vazio'}\n\nResponda.` });
-                } catch(e) {
-                    msgs.push({ role: 'assistant', content: resposta });
-                    msgs.push({ role: 'user', content: `[SISTEMA]: Falha ao ler URL.` });
-                }
-                continue;
-            }
-
+            if (fetchM && tentativas === 1) { try { const fr = await fetch(`${WORKER_URL}/web-fetch?url=${encodeURIComponent(fetchM[1])}`); const fd = await fr.json(); msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: URL ${fetchM[1]}:\n${fd.content || fd.text || 'Vazio'}\n\nResponda.` }); } catch(e) { msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: Falha URL.` }); } continue; }
             const findM = [...resposta.matchAll(/\[GITHUB_FIND:\s*(.*?)\]/g)];
-            if (findM.length > 0) {
-                let allRes = "";
-                for (const m of findM) { allRes += `\n${await buscarZeroToken(m[1].trim())}`; }
-                msgs.push({ role: 'assistant', content: resposta });
-                msgs.push({ role: 'user', content: `[SISTEMA]: Trechos:\n${allRes}\n\nResponda.` });
-                continue;
-            }
-
+            if (findM.length > 0) { let allRes = ""; for (const m of findM) { allRes += `\n${await buscarZeroToken(m[1].trim())}`; } msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: Trechos:\n${allRes}\n\nResponda.` }); continue; }
             const treeM = resposta.match(/\[GITHUB_TREE\]/);
             if (treeM) {
-                await carregarArvoreProjeto();
-                const treeList = cacheTrees[projetoDaVez] || [];
-                const ignoreDirs = ['node_modules', '.git', 'build/', 'dist/', '.idea', '.gradle', '__pycache__', '.venv'];
-                const ignoreExts = ['.png', '.jpg', '.jpeg', '.gif', '.mp4', '.mp3', '.wav', '.ttf', '.apk', '.jar', '.zip', '.ico'];
-                const arquivosLimpios = treeList.filter(path => {
-                    if (ignoreDirs.some(dir => path.includes(dir))) return false;
-                    if (ignoreExts.some(ext => path.toLowerCase().endsWith(ext))) return false;
-                    return true;
-                });
-                let resumoTree = "=== ESTRUTURA DO WORKSPACE ===\n";
-                let pastasVistas = new Set();
-                arquivosLimpios.forEach(path => {
-                    const partes = path.split('/'); const nomeArquivo = partes.pop(); const caminhoPasta = partes.join('/');
-                    if (caminhoPasta && !pastasVistas.has(caminhoPasta)) { resumoTree += `\n📁 ${caminhoPasta}/\n`; pastasVistas.add(caminhoPasta); }
-                    resumoTree += `  📄 ${nomeArquivo}\n`;
-                });
-                if (resumoTree.length > 4000) resumoTree = resumoTree.substring(0, 4000) + "\n... (truncado. Use GITHUB_FIND).";
-                msgs.push({ role: 'assistant', content: resposta });
-                msgs.push({ role: 'user', content: `[SISTEMA]: Mapa do workspace:\n${resumoTree}\n\nEscolha um arquivo e peça GITHUB_READ.` });
-                continue;
+                await carregarArvoreProjeto(); const treeList = cacheTrees[projetoDaVez] || []; const ignoreDirs = ['node_modules', '.git', 'build/', 'dist/', '.idea', '.gradle', '__pycache__', '.venv']; const ignoreExts = ['.png', '.jpg', '.jpeg', '.gif', '.mp4', '.mp3', '.wav', '.ttf', '.apk', '.jar', '.zip', '.ico'];
+                const arquivosLimpios = treeList.filter(path => { if (ignoreDirs.some(dir => path.includes(dir))) return false; if (ignoreExts.some(ext => path.toLowerCase().endsWith(ext))) return false; return true; });
+                let resumoTree = "=== ESTRUTURA ===\n"; let pastasVistas = new Set(); arquivosLimpios.forEach(path => { const partes = path.split('/'); const nomeArquivo = partes.pop(); const caminhoPasta = partes.join('/'); if (caminhoPasta && !pastasVistas.has(caminhoPasta)) { resumoTree += `\n📁 ${caminhoPasta}/\n`; pastasVistas.add(caminhoPasta); } resumoTree += `  📄 ${nomeArquivo}\n`; });
+                if (resumoTree.length > 4000) resumoTree = resumoTree.substring(0, 4000) + "\n... (truncado).";
+                msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: Mapa:\n${resumoTree}\n\nEscolha e peça GITHUB_READ.` }); continue;
             }
-
             const readM = [...resposta.matchAll(/\[GITHUB_READ:\s*(.*?)\]/g)];
-            if (readM.length > 0) {
-                let all = ""; 
-                for (const m of readM) {
-                    let fp = m[1].trim().replace(projetoDaVez + '/', ''); 
-                    if (window.lastReadError === fp) { all += `\n[ERRO: ${fp} já falhou. Não tente ler de novo.]\n`; continue; }
-                    const fc = await fetchGithubFile(projetoDaVez, fp);
-                    if (fc.startsWith('[ERRO')) window.lastReadError = fp; else window.lastReadError = null;
-                    all += `\nArquivo ${fp}:\n\`\`\`\n${fc}\n\`\`\`\n`;
-                }
-                msgs.push({ role: 'assistant', content: resposta });
-                msgs.push({ role: 'user', content: `[SISTEMA]: Conteúdo:\n${all}\n\nAnalise.` });
-                continue;
-            }
+            if (readM.length > 0) { let all = ""; for (const m of readM) { let fp = m[1].trim().replace(projetoDaVez + '/', ''); if (window.lastReadError === fp) { all += `\n[ERRO: ${fp} já falhou.]\n`; continue; } const fc = await fetchGithubFile(projetoDaVez, fp); if (fc.startsWith('[ERRO')) window.lastReadError = fp; else window.lastReadError = null; all += `\nArquivo ${fp}:\n\`\`\`\n${fc}\n\`\`\`\n`; } msgs.push({ role: 'assistant', content: resposta }); msgs.push({ role: 'user', content: `[SISTEMA]: Conteúdo:\n${all}\n\nAnalise.` }); continue; }
 
             respostaFinal = resposta; continuar = false;
         }
-        
-        if (!respostaFinal) {
-            if (ultimaRespostaRecebida) { respostaFinal = ultimaRespostaRecebida + "\n\n*(⚠️ Limite atingido).*"; }
-            else { respostaFinal = "⚠️ Limite de consultas atingido. Divida o problema."; }
-        }
+        if (!respostaFinal) { if (ultimaRespostaRecebida) { respostaFinal = ultimaRespostaRecebida + "\n\n*(⚠️ Limite atingido).*"; } else { respostaFinal = "⚠️ Limite de consultas atingido."; } }
 
-        const vozM = respostaFinal.match(/\[VOZ:\s*([\s\S]*?)\]/);
-        let txtFalar = vozM ? vozM[1] : respostaFinal;
-        if (vozM) respostaFinal = respostaFinal.replace(vozM[0], '').trim();
-
-        const mImg = respostaFinal.match(/\[IMAGE_SEARCH:\s*(.*?)\]/);
-        const mVid = respostaFinal.match(/\[VIDEO_SEARCH:\s*(.*?)\]/);
-        const mMer = respostaFinal.match(/```mermaid\n([\s\S]*?)```/);
-        const mGen = respostaFinal.match(/\[GENERATE_IMAGE:\s*(.*?)\]/);
-        const mProj = respostaFinal.match(/\[PROJECT:\s*([\s\S]*?)\]/);
-        
-        const patchIncompleto = respostaFinal.match(/\[GITHUB_PATCH:[^\]]*\]/);
-        const patchCompleto = respostaFinal.match(/\[GITHUB_PATCH:\s*(.*?)\]\s*<<<OLD>>>([\s\S]*?)<<<NEW>>>([\s\S]*?)<<<END>>>/);
-        if (patchIncompleto && !patchCompleto) { addMsg('error', '⚠️ Patch malformado: faltou <<<END>>>.'); return; }
-
+        const vozM = respostaFinal.match(/\[VOZ:\s*([\s\S]*?)\]/); let txtFalar = vozM ? vozM[1] : respostaFinal; if (vozM) respostaFinal = respostaFinal.replace(vozM[0], '').trim();
+        const mImg = respostaFinal.match(/\[IMAGE_SEARCH:\s*(.*?)\]/); const mVid = respostaFinal.match(/\[VIDEO_SEARCH:\s*(.*?)\]/); const mMer = respostaFinal.match(/```mermaid\n([\s\S]*?)```/); const mGen = respostaFinal.match(/\[GENERATE_IMAGE:\s*(.*?)\]/); const mProj = respostaFinal.match(/\[PROJECT:\s*([\s\S]*?)\]/);
+        const patchIncompleto = respostaFinal.match(/\[GITHUB_PATCH:[^\]]*\]/); const patchCompleto = respostaFinal.match(/\[GITHUB_PATCH:\s*(.*?)\]\s*<<<OLD>>>([\s\S]*?)<<<NEW>>>([\s\S]*?)<<<END>>>/); if (patchIncompleto && !patchCompleto) { addMsg('error', '⚠️ Patch malformado: faltou <<<END>>>.'); return; }
         const mGit = respostaFinal.match(/\[GITHUB_CREATE:\s*(.*?)\s*\|\s*([\s\S]*?)\[\/GITHUB_CREATE\]/);
-
-        const memAdd = respostaFinal.match(/\[MEMORIA_ADD:\s*([\s\S]*?)\]/);
-        if (memAdd) { memoriaDecisoes.push(memAdd[1].trim()); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); respostaFinal = respostaFinal.replace(memAdd[0], '').trim(); atualizarHUD(); setTimeout(() => addMsg('boss', `✅ Fato salvo na memória.`), 100); }
-        const memDel = respostaFinal.match(/\[MEMORIA_DEL:\s*([\s\S]*?)\]/);
-        if (memDel) { const termo = memDel[1].trim().toLowerCase(); memoriaDecisoes = memoriaDecisoes.filter(a => !a.toLowerCase().includes(termo)); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); respostaFinal = respostaFinal.replace(memDel[0], '').trim(); atualizarHUD(); setTimeout(() => addMsg('boss', `🗑️ Fato removido da memória.`), 100); }
-        const addAgenda = respostaFinal.match(/\[AGENDA_ADD:\s*([\s\S]*?)\]/);
-        if (addAgenda) { agendaInterna.push(addAgenda[1].trim()); localStorage.setItem('boss_agenda_interna', JSON.stringify(agendaInterna)); respostaFinal = respostaFinal.replace(addAgenda[0], '').trim(); setTimeout(() => addMsg('boss', `📌 Tarefa adicionada à agenda.`), 100); }
-        const delAgenda = respostaFinal.match(/\[AGENDA_DEL:\s*([\s\S]*?)\]/);
-        if (delAgenda) { const termo = delAgenda[1].trim().toLowerCase(); agendaInterna = agendaInterna.filter(a => !a.toLowerCase().includes(termo)); localStorage.setItem('boss_agenda_interna', JSON.stringify(agendaInterna)); respostaFinal = respostaFinal.replace(delAgenda[0], '').trim(); setTimeout(() => addMsg('boss', `✅ Tarefa removida da agenda.`), 100); }
+        const memAdd = respostaFinal.match(/\[MEMORIA_ADD:\s*([\s\S]*?)\]/); if (memAdd) { memoriaDecisoes.push(memAdd[1].trim()); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); respostaFinal = respostaFinal.replace(memAdd[0], '').trim(); atualizarHUD(); setTimeout(() => addMsg('boss', `✅ Fato salvo.`), 100); }
+        const memDel = respostaFinal.match(/\[MEMORIA_DEL:\s*([\s\S]*?)\]/); if (memDel) { const termo = memDel[1].trim().toLowerCase(); memoriaDecisoes = memoriaDecisoes.filter(a => !a.toLowerCase().includes(termo)); localStorage.setItem('boss_memoria_decisoes', JSON.stringify(memoriaDecisoes)); respostaFinal = respostaFinal.replace(memDel[0], '').trim(); atualizarHUD(); setTimeout(() => addMsg('boss', `🗑️ Fato removido.`), 100); }
+        const addAgenda = respostaFinal.match(/\[AGENDA_ADD:\s*([\s\S]*?)\]/); if (addAgenda) { agendaInterna.push(addAgenda[1].trim()); localStorage.setItem('boss_agenda_interna', JSON.stringify(agendaInterna)); respostaFinal = respostaFinal.replace(addAgenda[0], '').trim(); setTimeout(() => addMsg('boss', `📌 Tarefa adicionada.`), 100); }
+        const delAgenda = respostaFinal.match(/\[AGENDA_DEL:\s*([\s\S]*?)\]/); if (delAgenda) { const termo = delAgenda[1].trim().toLowerCase(); agendaInterna = agendaInterna.filter(a => !a.toLowerCase().includes(termo)); localStorage.setItem('boss_agenda_interna', JSON.stringify(agendaInterna)); respostaFinal = respostaFinal.replace(delAgenda[0], '').trim(); setTimeout(() => addMsg('boss', `✅ Tarefa removida.`), 100); }
 
         t.wrapper.remove();
-
-        let limpo = respostaFinal
-            .replace(/\[(IMAGE_SEARCH|VIDEO_SEARCH|GENERATE_IMAGE|PROJECT|GITHUB_CREATE|GITHUB_PATCH|GITHUB_TREE|WEB_FETCH):[\s\S]*?(\]|\/GITHUB_CREATE\])/g, '')
-            .replace(/\[GITHUB_PATCH:[\s\S]*?<<<END>>>/g, '')
-            .replace(/\[GITHUB_CREATE:[\s\S]*?\[\/GITHUB_CREATE\]/g, '')
-            .replace(/```mermaid\n[\s\S]*?```/g, '').trim();
-            
+        let limpo = respostaFinal.replace(/\[(IMAGE_SEARCH|VIDEO_SEARCH|GENERATE_IMAGE|PROJECT|GITHUB_CREATE|GITHUB_PATCH|GITHUB_TREE|WEB_FETCH):[\s\S]*?(\]|\/GITHUB_CREATE\])/g, '').replace(/\[GITHUB_PATCH:[\s\S]*?<<<END>>>/g, '').replace(/\[GITHUB_CREATE:[\s\S]*?\[\/GITHUB_CREATE\]/g, '').replace(/```mermaid\n[\s\S]*?```/g, '').trim();
         if (limpo) addMsg('boss', limpo, true, projetoDaVez); 
-        
         falarTexto(txtFalar);
 
-        if (mGen) {
-            const w = document.createElement('div'); w.style.padding = '10px'; w.innerHTML = `<div style="color:#F1C40F; font-size:12px;">[ Gerando imagem... ]</div>`; document.getElementById('chat').appendChild(w);
-            fetch(`${WORKER_URL}/generate-image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: mGen[1] }) })
-              .then(r=>r.json()).then(d => { if(d.image) { w.innerHTML = `<img src="${d.image}" class="msg-img">`; addMsg('boss', `🖼️ Imagem gerada.`); } else { w.innerHTML = `<div style="color:#E74C3C; font-size:12px;">[ Falha ]</div>`; } });
-        }
-
-        if (mProj || mMer) {
-            const mCode = mProj ? mProj[1] : mMer[1]; const w = document.createElement('div'); w.className = 'mermaid-container';
-            w.innerHTML = `<div style="color:var(--text-muted); font-size:12px;">[ Renderizando diagrama... ]</div>`; document.getElementById('chat').appendChild(w);
-            try { const id = 'mermaid-svg-' + Date.now(); const { svg } = await mermaid.render(id, mCode); w.innerHTML = svg; setTimeout(() => addMsg('boss', `📊 Diagrama ok.`), 100); }
-            catch(e) { w.innerHTML = `<div style="color:#E74C3C; font-size:12px; padding: 10px;">❌ Erro no Mermaid.</div>`; addMsg('error', 'Mermaid inválido.'); }
-        }
-
-        if (mImg) {
-            const w = document.createElement('div'); w.style.padding='10px'; w.innerHTML = `<div style="color:#00FFCC; font-size:12px;">[ Buscando imagem... ]</div>`; document.getElementById('chat').appendChild(w);
-            fetch(`${WORKER_URL}/search-image?q=${encodeURIComponent(mImg[1])}`).then(r=>r.json()).then(d => {
-                if(d.url) { const i = document.createElement('img'); i.src=d.url; i.className='msg-img'; i.onerror=()=>{w.innerHTML='[ Falha ]';}; w.innerHTML=''; w.appendChild(i); addMsg('boss', `🖼️ Imagem web.`); }
-                else w.innerHTML = `<div style="color:#E74C3C; font-size:12px;">[ Não encontrada ]</div>`;
-            });
-        }
-
-        if (mVid) {
-            const w = document.createElement('div'); w.style.padding='10px'; w.innerHTML = `<div style="color:#00FFCC; font-size:12px;">[ Buscando vídeo... ]</div>`; document.getElementById('chat').appendChild(w);
-            fetch(`${WORKER_URL}/search-video?q=${encodeURIComponent(mVid[1])}`).then(r=>r.json()).then(d => {
-                if(d.videos && d.videos.length > 0) {
-                    const vid = d.videos[0].link.match(/(?:youtu\.be\/|youtube\.com\/(?:.*v=|.*\/))([^"&?\/\s]{11})/);
-                    if(vid) { w.innerHTML = `<div class="video-container"><iframe src="https://www.youtube.com/embed/${vid[1]}" allowfullscreen></iframe></div>`; addMsg('boss', `🎬 Vídeo ok.`); }
-                    else w.innerHTML = `<a href="${d.videos[0].link}" target="_blank" style="color:#00FFCC;">Assistir</a>`;
-                }
-            });
-        }
-
+        if (mGen) { const w = document.createElement('div'); w.style.padding = '10px'; w.innerHTML = `<div style="color:#F1C40F; font-size:12px;">[ Gerando imagem... ]</div>`; document.getElementById('chat').appendChild(w); fetch(`${WORKER_URL}/generate-image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: mGen[1] }) }).then(r=>r.json()).then(d => { if(d.image) { w.innerHTML = `<img src="${d.image}" class="msg-img">`; addMsg('boss', `🖼️ Imagem gerada.`); } else { w.innerHTML = `<div style="color:#E74C3C; font-size:12px;">[ Falha ]</div>`; } }); }
+        if (mProj || mMer) { const mCode = mProj ? mProj[1] : mMer[1]; const w = document.createElement('div'); w.className = 'mermaid-container'; w.innerHTML = `<div style="color:var(--text-muted); font-size:12px;">[ Renderizando... ]</div>`; document.getElementById('chat').appendChild(w); try { const id = 'mermaid-svg-' + Date.now(); const { svg } = await mermaid.render(id, mCode); w.innerHTML = svg; setTimeout(() => addMsg('boss', `📊 Diagrama ok.`), 100); } catch(e) { w.innerHTML = `<div style="color:#E74C3C; font-size:12px; padding: 10px;">❌ Erro no Mermaid.</div>`; addMsg('error', 'Mermaid inválido.'); } }
+        if (mImg) { const w = document.createElement('div'); w.style.padding='10px'; w.innerHTML = `<div style="color:#00FFCC; font-size:12px;">[ Buscando imagem... ]</div>`; document.getElementById('chat').appendChild(w); fetch(`${WORKER_URL}/search-image?q=${encodeURIComponent(mImg[1])}`).then(r=>r.json()).then(d => { if(d.url) { const i = document.createElement('img'); i.src=d.url; i.className='msg-img'; i.onerror=()=>{w.innerHTML='[ Falha ]';}; w.innerHTML=''; w.appendChild(i); addMsg('boss', `🖼️ Imagem web.`); } else w.innerHTML = `<div style="color:#E74C3C; font-size:12px;">[ Não encontrada ]</div>`; }); }
+        if (mVid) { const w = document.createElement('div'); w.style.padding='10px'; w.innerHTML = `<div style="color:#00FFCC; font-size:12px;">[ Buscando vídeo... ]</div>`; document.getElementById('chat').appendChild(w); fetch(`${WORKER_URL}/search-video?q=${encodeURIComponent(mVid[1])}`).then(r=>r.json()).then(d => { if(d.videos && d.videos.length > 0) { const vid = d.videos[0].link.match(/(?:youtu\.be\/|youtube\.com\/(?:.*v=|.*\/))([^"&?\/\s]{11})/); if(vid) { w.innerHTML = `<div class="video-container"><iframe src="https://www.youtube.com/embed/${vid[1]}" allowfullscreen></iframe></div>`; addMsg('boss', `🎬 Vídeo ok.`); } else w.innerHTML = `<a href="${d.videos[0].link}" target="_blank" style="color:#00FFCC;">Assistir</a>`; } }); }
         if (patchCompleto) {
-            const path = patchCompleto[1].trim().replace(/^\/+/, ''); const oldText = patchCompleto[2].trim(); const newText = patchCompleto[3].trim();
-            if (!projetoDaVez) { addMsg('error', `⚠️ Sem projeto ativo.`); return; }
-            const existingMasked = await fetchGithubFile(projetoDaVez, path);
-            if (existingMasked.startsWith('[ERRO')) { addMsg('error', `Falha ao ler p/ patch.`); return; }
-            const cacheKey = `${projetoDaVez}/${path}`;
-            const existingOriginal = fileCache[cacheKey] ? fileCache[cacheKey].original : existingMasked;
-            const regex = new RegExp(escapeRegex(oldText), 'g'); const ocorrencias = (existingOriginal.match(regex) || []).length;
-            if (ocorrencias === 0) { addMsg('error', `⚠️ Trecho não encontrado.`); return; }
-            if (ocorrencias > 1) { addMsg('error', `⚠️ Trecho ambíguo (${ocorrencias}x).`); return; }
-            const newContentOriginal = existingOriginal.replace(oldText, newText);
-            let newContentMasked = newContentOriginal.replace(/(storePassword|keyPassword|password|senha|token|secret|api[_-]?key)\s*[:=]\s*["']([^"']+)["']/gi, '$1 = "***"');
-            pendingCommit = { repo: projetoDaVez, path, content: newContentOriginal, oldTextMasked: existingMasked, timestamp: Date.now() };
-            mostrarDiff(path, existingMasked, newContentMasked);
+            const path = patchCompleto[1].trim().replace(/^\/+/, ''); const oldText = patchCompleto[2].trim(); const newText = patchCompleto[3].trim(); if (!projetoDaVez) { addMsg('error', `⚠️ Sem projeto ativo.`); return; }
+            const existingMasked = await fetchGithubFile(projetoDaVez, path); if (existingMasked.startsWith('[ERRO')) { addMsg('error', `Falha ao ler p/ patch.`); return; }
+            const cacheKey = `${projetoDaVez}/${path}`; const existingOriginal = fileCache[cacheKey] ? fileCache[cacheKey].original : existingMasked; const regex = new RegExp(escapeRegex(oldText), 'g'); const ocorrencias = (existingOriginal.match(regex) || []).length;
+            if (ocorrencias === 0) { addMsg('error', `⚠️ Trecho não encontrado.`); return; } if (ocorrencias > 1) { addMsg('error', `⚠️ Trecho ambíguo (${ocorrencias}x).`); return; }
+            const newContentOriginal = existingOriginal.replace(oldText, newText); let newContentMasked = newContentOriginal.replace(/(storePassword|keyPassword|password|senha|token|secret|api[_-]?key)\s*[:=]\s*["']([^"']+)["']/gi, '$1 = "***"'); pendingCommit = { repo: projetoDaVez, path, content: newContentOriginal, oldTextMasked: existingMasked, timestamp: Date.now() }; mostrarDiff(path, existingMasked, newContentMasked);
         }
-
-        if (mGit) {
-            let path = mGit[1].trim().replace(/^\/+/, ''); const content = mGit[2].trim();
-            if (content.toLowerCase().includes('***') && content.toLowerCase().includes('password')) { addMsg('error', `⚠️ Commit bloqueado (senhas).`); return; }
-            if (!projetoDaVez) { addMsg('error', `⚠️ Sem projeto ativo.`); return; }
-            const existingMasked = await fetchGithubFile(projetoDaVez, path);
-            const oldTextMasked = existingMasked.startsWith('[ERRO') ? '' : existingMasked;
-            pendingCommit = { repo: projetoDaVez, path, content, oldTextMasked, timestamp: Date.now() };
-            mostrarDiff(path, oldTextMasked, content);
-        }
-
-    } catch (e) {
-        t.wrapper.remove(); addMsg('error', `Deu ruim: ${e.message}`);
-        if (isVoiceModeActive) updateVoiceOrb('idle');
-    } finally {
-        document.getElementById('send').disabled = false; input.focus();
-    }
+        if (mGit) { let path = mGit[1].trim().replace(/^\/+/, ''); const content = mGit[2].trim(); if (content.toLowerCase().includes('***') && content.toLowerCase().includes('password')) { addMsg('error', `⚠️ Commit bloqueado (senhas).`); return; } if (!projetoDaVez) { addMsg('error', `⚠️ Sem projeto ativo.`); return; } const existingMasked = await fetchGithubFile(projetoDaVez, path); const oldTextMasked = existingMasked.startsWith('[ERRO') ? '' : existingMasked; pendingCommit = { repo: projetoDaVez, path, content, oldTextMasked, timestamp: Date.now() }; mostrarDiff(path, oldTextMasked, content); }
+    } catch (e) { t.wrapper.remove(); addMsg('error', `Deu ruim: ${e.message}`); if (isVoiceModeActive) updateVoiceOrb('idle'); } 
+    finally { document.getElementById('send').disabled = false; input.focus(); }
 }
 
 let drawTool = 'pen', drawColor = '#FF3B30', drawSnapshots = [], drawing = false, startX = 0, startY = 0;
@@ -1588,40 +559,15 @@ function salvarAnotacao() { const cv = document.getElementById('drawCanvas'); im
 
 async function falarTexto(texto) {
     if (!vozAtiva || !texto || !texto.trim()) return;
-
-    let limpo = texto
-        .replace(/\[.*?\]/g, '') 
-        .replace(/[*_~`#|>]/g, '') 
-        .replace(/[\u{1F300}-\u{1FAFF}]/gu, '') 
-        .replace(/[•●○◯→←↑↓↗↘↖↙]/g, '') 
-        .replace(/[\(\)\[\]\{\}]/g, '') 
-        .replace(/\n+/g, '. ') 
-        .replace(/\s+/g, ' ') 
-        .trim();
-
+    let limpo = texto.replace(/\[.*?\]/g, '').replace(/[*_~`#|>]/g, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/[•●○◯→←↑↓↗↘↖↙]/g, '').replace(/[\(\)\[\]\{\}]/g, '').replace(/\n+/g, '. ').replace(/\s+/g, ' ').trim();
     if (!limpo) return;
-
     if (isVoiceModeActive) updateVoiceOrb('speaking');
     if (reconhecimento) { try { reconhecimento.abort(); } catch(e){} }
-
-    // Vai direto para o Fallback Neural (Render descartado)
     console.warn("Usando fallback de voz neural.");
     if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(limpo);
-        const vozes = window.speechSynthesis.getVoices();
-        
-        const vozNeural = 
-            vozes.find(v => v.name.includes('Francisca') && v.name.includes('Natural')) ||
-            vozes.find(v => v.name.includes('Thalita') && v.name.includes('Natural')) ||
-            vozes.find(v => v.lang === 'pt-BR' && (v.name.includes('network') || v.name.includes('Google'))) ||
-            vozes.find(v => v.lang.includes('pt-BR'));
-
-        if (vozNeural) u.voice = vozNeural;
-        u.lang = 'pt-BR'; 
-        u.rate = 1.15; 
-        u.pitch = 1.02; 
-        u.onend = () => { if (isVoiceModeActive) { updateVoiceOrb('listening'); iniciarEscuta(); } };
+        window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(limpo); const vozes = window.speechSynthesis.getVoices();
+        const vozNeural = vozes.find(v => v.name.includes('Francisca') && v.name.includes('Natural')) || vozes.find(v => v.name.includes('Thalita') && v.name.includes('Natural')) || vozes.find(v => v.lang === 'pt-BR' && (v.name.includes('network') || v.name.includes('Google'))) || vozes.find(v => v.lang.includes('pt-BR'));
+        if (vozNeural) u.voice = vozNeural; u.lang = 'pt-BR'; u.rate = vozRate; u.pitch = vozPitch; u.onend = () => { if (isVoiceModeActive) { updateVoiceOrb('listening'); iniciarEscuta(); } };
         window.speechSynthesis.speak(u);
     }
 }
@@ -1631,67 +577,26 @@ let reconhecimento;
 function iniciarEscuta() { 
     if (!('webkitSpeechRecognition' in window)) return alert("Navegador sem suporte."); 
     if (reconhecimento) { try { reconhecimento.abort(); } catch(e){} }
-    reconhecimento = new (window.SpeechRecognition || window.webkitSpeechRecognition)(); 
-    reconhecimento.lang = 'pt-BR'; 
+    reconhecimento = new (window.SpeechRecognition || window.webkitSpeechRecognition)(); reconhecimento.lang = 'pt-BR'; 
     reconhecimento.onstart = () => { document.getElementById('input').placeholder = "OUVINDO..."; if (isVoiceModeActive) updateVoiceOrb('listening'); }; 
     reconhecimento.onresult = (e) => { document.getElementById('input').value = e.results[0][0].transcript; reconhecimento.stop(); if (isVoiceModeActive) updateVoiceOrb('thinking'); enviar(); }; 
     reconhecimento.onend = () => { document.getElementById('input').placeholder = "DIRETRIZ..."; }; 
     reconhecimento.onerror = (e) => { if (isVoiceModeActive && e.error !== 'no-speech') setTimeout(() => { if(isVoiceModeActive) iniciarEscuta(); }, 1000); };
     try { reconhecimento.start(); } catch(e) { console.warn("Rec já ativo"); }
 }
-
 function lerArquivo(event) {
     const file = event.target.files[0]; if (!file) return;
     if (file.type === "image/svg+xml") { alert("SVG não permitido."); event.target.value = ''; return; }
-    if (file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = function(e) { const img = new Image(); img.onload = function() { const canvas = document.createElement('canvas'); const MW = 800, sc = MW / img.width; canvas.width = MW; canvas.height = img.height * sc; canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); imagemAnexadaBase64 = canvas.toDataURL('image/jpeg', 0.8); addMsg('user', `[Imagem anexada]`); document.getElementById('btnDraw').style.display = 'flex'; }; img.src = e.target.result; };
-        reader.readAsDataURL(file);
-    } else {
-        const reader = new FileReader();
-        reader.onload = function(e) { arquivoAnexado = e.target.result.substring(0, 50000); addMsg('user', `[Arquivo "${file.name}" anexado]`); if (e.target.result.length > 50000) addMsg('error', 'Aviso: Truncado em 50.000 chars.'); };
-        reader.readAsText(file);
-    }
+    if (file.type.startsWith("image/")) { const reader = new FileReader(); reader.onload = function(e) { const img = new Image(); img.onload = function() { const canvas = document.createElement('canvas'); const MW = 800, sc = MW / img.width; canvas.width = MW; canvas.height = img.height * sc; canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); imagemAnexadaBase64 = canvas.toDataURL('image/jpeg', 0.8); addMsg('user', `[Imagem anexada]`); document.getElementById('btnDraw').style.display = 'flex'; }; img.src = e.target.result; }; reader.readAsDataURL(file); } 
+    else { const reader = new FileReader(); reader.onload = function(e) { arquivoAnexado = e.target.result.substring(0, 50000); addMsg('user', `[Arquivo "${file.name}" anexado]`); if (e.target.result.length > 50000) addMsg('error', 'Aviso: Truncado em 50.000 chars.'); }; reader.readAsText(file); }
     event.target.value = '';
 }
-
 function limparHistorico() { if(confirm("Apagar histórico e memórias?")) { localStorage.removeItem('boss_historico_full'); localStorage.removeItem('boss_memoria_decisoes'); localStorage.removeItem('boss_agenda_interna'); localStorage.removeItem('boss_erros'); location.reload(); } }
-
-if (window.speechSynthesis) {
-    window.speechSynthesis.onvoiceschanged = () => {
-        const s = document.getElementById('voiceSelect'); s.innerHTML = '<option value="">Padrão do navegador</option>'; 
-        const vs = window.speechSynthesis.getVoices().filter(v => v.lang.includes('pt'));
-        vs.forEach(v => { const o = document.createElement('option'); o.value = v.name; o.textContent = v.name; s.appendChild(o); });
-    };
-}
+if (window.speechSynthesis) { window.speechSynthesis.onvoiceschanged = () => { const s = document.getElementById('voiceSelect'); s.innerHTML = '<option value="">Padrão do navegador</option>'; const vs = window.speechSynthesis.getVoices().filter(v => v.lang.includes('pt')); vs.forEach(v => { const o = document.createElement('option'); o.value = v.name; o.textContent = v.name; s.appendChild(o); }); }; }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    await mapearRepositorio(); // Já chama carregarMemoriaFirebase() internamente. NÃO DUPLICAR.
-    
-    // Carrega o Estado do KV (Cloudflare)
-    const estadoKV = await carregarEstadoBancada();
-    if (estadoKV) {
-        estadoBancada = estadoKV;
-    }
-
-    isMemoryLoaded = true;
-    
-    // Saudação Contextual com o Estado da Bancada
-    if (estadoBancada && estadoBancada.ultimo_passo_concluido) {
-        setTimeout(() => {
-            addMsg('boss', `Bom dia, Patrão. Na escuta. \n\nDa última vez, paramos em: **${estadoBancada.ultimo_passo_concluido}**.\nPendências: ${estadoBancada.pendencias_abertas ? estadoBancada.pendencias_abertas.join(', ') : 'Nenhuma'}.\n\nVamos continuar?`);
-            falarTexto(`Bom dia, Patrão. Continuamos de onde paramos: ${estadoBancada.ultimo_passo_concluido}`);
-        }, 1500);
-    } else {
-        const histAtual = todosOsHistoricos[projetoAtivo] || [];
-        const globalTemFatos = dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0;
-        
-        if (histAtual.length === 0 && !dbMemory && !globalTemFatos) {
-            const nomeProjeto = projetoAtivo ? (projetoAtivo.split('/')[1] || projetoAtivo) : 'Atual';
-            addMsg('boss', `Bom dia, Patrão. Sincronização concluída. Sem memória no Firebase para **${nomeProjeto}**. Como vamos começar?`);
-            falarTexto("Sistemas online. Memória vazia para este projeto. Qual o contexto inicial?");
-        }
-    }
+    await mapearRepositorio(); 
+    setTimeout(() => { addMsg('boss', 'Sistemas online. Pronto para o diagnóstico, Patrão.'); }, 1500);
 });
 </script>
 </body>
