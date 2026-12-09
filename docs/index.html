@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v10.0)</title>
+<title>BOSS - EXODRIVE (v10.2)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -404,7 +404,7 @@ const DEEPSEEK_SEARCH_URL = null;
 const DEEPSEEK_FETCH_URL  = null;
 const DEEPSEEK_MODELO = 'deepseek-chat';
 
-const TTS_URL = "https://boss-tts-server.onrender.com/tts"; 
+const TTS_URL = null; // Render descartado
 
 let userRole = localStorage.getItem('boss_role') || 'Patrão';
 let vozAtiva = localStorage.getItem('boss_voice_toggle') !== 'off';
@@ -1567,7 +1567,6 @@ function salvarAnotacao() { const cv = document.getElementById('drawCanvas'); im
 async function falarTexto(texto) {
     if (!vozAtiva || !texto || !texto.trim()) return;
 
-    // Limpeza total do texto
     let limpo = texto
         .replace(/\[.*?\]/g, '') 
         .replace(/[*_~`#|>]/g, '') 
@@ -1583,39 +1582,25 @@ async function falarTexto(texto) {
     if (isVoiceModeActive) updateVoiceOrb('speaking');
     if (reconhecimento) { try { reconhecimento.abort(); } catch(e){} }
 
-    try {
-        // 1. Tenta o Render (Antônio)
-        const response = await fetch(TTS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: limpo }) });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-        if (!data.audio_base64) throw new Error("Sem áudio");
+    // Vai direto para o Fallback Neural (Render descartado)
+    console.warn("Usando fallback de voz neural.");
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(limpo);
+        const vozes = window.speechSynthesis.getVoices();
         
-        const audio = new Audio(`data:audio/mp3;base64,${data.audio_base64}`);
-        currentAudioObj = audio;
-        audio.onended = () => { currentAudioObj = null; if (isVoiceModeActive) { updateVoiceOrb('listening'); iniciarEscuta(); } };
-        audio.play();
-    } catch (error) {
-        // 2. FALLBACK: Se o Render falhar, usa as vozes neurais do navegador
-        console.warn("Render falhou. Usando fallback de voz neural.");
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(limpo);
-            const vozes = window.speechSynthesis.getVoices();
-            
-            // Prioridade: Francisca Natural -> Thalita Natural -> Qualquer voz pt-BR
-            const vozNeural = 
-                vozes.find(v => v.name.includes('Francisca') && v.name.includes('Natural')) ||
-                vozes.find(v => v.name.includes('Thalita') && v.name.includes('Natural')) ||
-                vozes.find(v => v.lang === 'pt-BR' && (v.name.includes('network') || v.name.includes('Google'))) ||
-                vozes.find(v => v.lang.includes('pt-BR'));
+        const vozNeural = 
+            vozes.find(v => v.name.includes('Francisca') && v.name.includes('Natural')) ||
+            vozes.find(v => v.name.includes('Thalita') && v.name.includes('Natural')) ||
+            vozes.find(v => v.lang === 'pt-BR' && (v.name.includes('network') || v.name.includes('Google'))) ||
+            vozes.find(v => v.lang.includes('pt-BR'));
 
-            if (vozNeural) u.voice = vozNeural;
-            u.lang = 'pt-BR'; 
-            u.rate = 1.15; // Cadência ágil de bancada
-            u.pitch = 1.02; // Tom natural
-            u.onend = () => { if (isVoiceModeActive) { updateVoiceOrb('listening'); iniciarEscuta(); } };
-            window.speechSynthesis.speak(u);
-        }
+        if (vozNeural) u.voice = vozNeural;
+        u.lang = 'pt-BR'; 
+        u.rate = 1.15; 
+        u.pitch = 1.02; 
+        u.onend = () => { if (isVoiceModeActive) { updateVoiceOrb('listening'); iniciarEscuta(); } };
+        window.speechSynthesis.speak(u);
     }
 }
 function testarVoz() { falarTexto("Sistemas de voz operando."); }
@@ -1659,8 +1644,7 @@ if (window.speechSynthesis) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    await mapearRepositorio();
-    if (projetoAtivo) await carregarMemoriaFirebase();
+    await mapearRepositorio(); // <--- Já chama carregarMemoriaFirebase() internamente. NÃO DUPLICAR.
     
     // Carrega o Estado do KV (Cloudflare)
     const estadoKV = await carregarEstadoBancada();
