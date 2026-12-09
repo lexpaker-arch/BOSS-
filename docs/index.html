@@ -261,7 +261,7 @@ function apagarMemoria(index) { memoriaDecisoes.splice(index, 1); localStorage.s
 function formatarTexto(texto) {
     let t = escapeHTML(texto); t = t.replace(/\b(Chefe|chefe)\b/g, userRole);
     const svgRegex = /<svg[\s\S]*?<\/svg>/i; const matchSvg = texto.match(svgRegex);
-    if (matchSvg) { document.getElementById('hud-diagrama').innerHTML = matchSvg[0]; document.getElementById('hud-diagrama').style.display = 'block'; t = t.replace(/&lt;svg[\s\S]*?&lt;\/svg&gt;/i, '<br><span style="color:var(--accent);font-size:10px;">[Diagrama Técnico exibido na Tela Tática abaixo]</span><br>'); }
+    if (matchSvg) { const hud = document.getElementById('hud-diagrama'); hud.innerHTML = '<button class="hud-close" onclick="fecharDiagrama()" title="Fechar diagrama">×</button>' + matchSvg[0]; hud.style.display = 'block'; t = t.replace(/&lt;svg[\s\S]*?&lt;\/svg&gt;/i, '<br><span style="color:var(--accent);font-size:10px;">[Diagrama Técnico exibido na Tela Tática abaixo]</span><br>'); }
     const codeBlocks = [];
     t = t.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) => { const placeholder = `__CODE_BLOCK_${codeBlocks.length}__`; codeBlocks.push(`<pre><code class="language-${escapeHTML(lang||'text')}">${code}</code></pre>`); return placeholder; });
     t = t.replace(/### (.*?)\n/g, '<h3 style="color:var(--accent);margin:10px 0 5px;">$1</h3>').replace(/\*\*(.*?)\*\*/g, '<b style="color:#fff">$1</b>').replace(/\n/g, '<br>');
