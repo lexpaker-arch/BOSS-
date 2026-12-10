@@ -408,7 +408,7 @@ function mudarProjetoManual(novoRepo) { if (!novoRepo || novoRepo === projetoAti
 async function carregarArvoreProjeto() { if (!projetoAtivo) return; if (cacheTrees[projetoAtivo]) return; try { const res = await fetch(`${WORKER_URL}/github-tree?repo=${projetoAtivo}&_=${Date.now()}`); const treeData = await res.json(); if(treeData.tree) { cacheTrees[projetoAtivo] = treeData.tree.filter(f => f.type === 'blob').map(f => f.path); atualizarHUD(); } } catch(e) { addLog(`Erro de rede árvore.`); } }
 async function fetchGithubFile(repo, path) {
     const pathLower = path.toLowerCase(); const blacklistRegex = /(^|\/)(\.env|secrets\.properties|\.keystore|\.jks|id_rsa|credentials\.json|\.npmrc)$/i; if (blacklistRegex.test(pathLower)) return `[ERRO: Arquivo sensível bloqueado.]`;
-    const key = `${repo}/${path}`; if (fileCache[key]) return fileCache[key].masked; 
+    const key = `${repo}/${path}`; if (fileCache[key]) return fileCache[key].original; 
     try {
         const res = await fetch(`${WORKER_URL}/github?repo=${repo}&path=${path}&_=${Date.now()}`, { cache: 'no-store' }); if(!res.ok) return `[ERRO GITHUB: ${res.status}]`;
         const data = await res.json(); if (data.content) { const bytes = Uint8Array.from(atob(data.content), c => c.charCodeAt(0)); let txt = new TextDecoder('utf-8').decode(bytes); let masked = txt.replace(/(storePassword|keyPassword|password|senha|token|secret|api[_-]?key)\s*[:=]\s*["']([^"']+)["']/gi, '$1 = "***"'); fileCache[key] = { original: txt, masked: masked }; atualizarHUD(); return masked; }
