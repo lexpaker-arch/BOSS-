@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v10.4)</title>
+<title>BOSS - EXODRIVE (v11.0)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -18,7 +18,7 @@
 </div>
 <div class="hud-container">
 <header>
-<div class="logo-area"><div class="logo-title">EXODRIVE</div><div class="logo-sub">BOSS AI (v10.4)</div></div>
+<div class="logo-area"><div class="logo-title">EXODRIVE</div><div class="logo-sub">BOSS AI (v11.0)</div></div>
 <div class="active-project-box"><span>FOCO:</span> <b id="displayActiveProject">CARREGANDO...</b></div>
 <div class="header-status">
 <div class="status-box"><div id="statusDot" class="status-dot ok"></div><span id="statusText">ONLINE</span></div>
@@ -228,7 +228,6 @@ function addMsg(tipo, texto, salvar = true, proj = projetoAtivo) {
         todosOsHistoricos[proj].push({ role: tipo === 'user' ? 'user' : 'assistant', content: texto, time: Date.now() });
         if (todosOsHistoricos[proj].length > 500) todosOsHistoricos[proj] = todosOsHistoricos[proj].slice(-500);
         localStorage.setItem('boss_historico_full', JSON.stringify(todosOsHistoricos));
-        // PATCH APLICADO: Aumentado de 300 para 3000 caracteres
         const textoCurto = texto.length > 3000 ? texto.substring(0, 3000) + '...' : texto;
         historicoRecenteNuvem.push({ role: tipo === 'user' ? 'user' : 'assistant', content: textoCurto, time: Date.now() });
         if (historicoRecenteNuvem.length > 50) historicoRecenteNuvem.shift();
@@ -324,7 +323,7 @@ async function chamarIA(messages, temp) {
             return await resp.json();
         } catch (eDeep) { addLog(`DeepSeek falhou. Tentando Worker...`); }
     }
-    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 45000);
+    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 90000);
     try {
         const resp = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: MODELO, messages: messages, max_tokens: 4000, temperature: temp }), signal: ctrl.signal });
         clearTimeout(to); if (!resp.ok) throw new Error(`Erro ${resp.status}`);
@@ -362,7 +361,12 @@ async function fetchGithubFile(repo, path) {
     const key = `${repo}/${path}`; if (fileCache[key]) return fileCache[key].original; 
     try {
         const res = await fetch(`${WORKER_URL}/github?repo=${repo}&path=${path}&_=${Date.now()}`, { cache: 'no-store' }); if(!res.ok) return `[ERRO GITHUB: ${res.status}]`;
-        const data = await res.json(); if (data.content) { const bytes = Uint8Array.from(atob(data.content), c => c.charCodeAt(0)); let txt = new TextDecoder('utf-8').decode(bytes); fileCache[key] = { original: txt, masked: txt }; atualizarHUD(); return txt; }
+        const data = await res.json(); if (data.content) { const bytes = Uint8Array.from(atob(data.content), c => c.charCodeAt(0)); let txt = new TextDecoder('utf-8').decode(bytes); fileCache[key] = { original: txt, masked: txt }; atualizarHUD(); 
+            // NUMERAÇÃO DE LINHAS (v11.0) — a Boss enxerga exatamente onde cada bloco está
+            const linhas = txt.split('\n');
+            const numerado = linhas.map((line, idx) => `${idx + 1} | ${line}`).join('\n');
+            return numerado;
+        }
         return `[ERRO GITHUB: Arquivo não encontrado]`;
     } catch (e) { return `[ERRO REDE: ${e.message}]`; }
 }
@@ -391,6 +395,7 @@ function testeDeFumaca() {
         if (html.includes('buildSystemPrompt')) sucessos.push("✅ System Prompt OK");
         if (html.includes('texto.length > 3000')) sucessos.push("✅ Amnésia Corrigida (3000)");
         if (html.includes('hud-close-btn')) sucessos.push("✅ Diagrama Fechável OK");
+        if (html.includes('NUMERAÇÃO DE LINHAS')) sucessos.push("✅ Numeração GITHUB_READ OK");
         t.wrapper.remove(); let msgFinal = "📋 **DIAGNÓSTICO**\n\n**OK:**\n" + sucessos.join('\n') + "\n\n**Falhas:**\n" + (erros.length ? erros.join('\n') : 'Nenhuma.'); addMsg('boss', msgFinal);
     }, 1000);
 }
@@ -413,7 +418,7 @@ async function enviar() {
         let contextoVisao = "";
         if (imagemAnexadaBase64) {
             t.div.textContent = "Processando visão...";
-            try { const promptVisao = `Analise a imagem com HONESTIDADE TÉCNICA. Regras obrigatórias:\n1. Descreva APENAS o que está VISIVELMENTE na imagem (formato, cor, material, textura, quantidade de peças).\n2. Se for peça automotiva, identifique pelo FORMATO REAL — não por suposição. Junta plana de papelão/borracha com furos = junta de vedação. Anéis pequenos = o-rings. NÃO invente "freio", "caliper", "V8", "distribuidor" se não estiver claro.\n3. Se NÃO tiver certeza do que é, diga literalmente: "Não identifico com certeza — parece [descrição física]".\n4. NUNCA use contexto de conversas anteriores. NUNCA complete com conhecimento genérico.\n5. Contexto do projeto (só pra desambiguar, não pra inventar): veículo Ford Focus MK1 2001 1.8 Zetec; usuário está lidando com junta do corpo de borboleta (TBI).\nSeja curto: 2 a 4 frases.`; const vr = await fetch(`${WORKER_URL}/analyze-image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64: imagemAnexadaBase64, prompt: promptVisao }) }); const vd = await vr.json(); contextoVisao = vd.choices?.[0]?.message?.content || "[Falha na visão]"; } catch (eVisao) { contextoVisao = "[Erro na visão]"; }
+            try { const vr = await fetch(`${WORKER_URL}/analyze-image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64: imagemAnexadaBase64, prompt: "Descreva APENAS o que você vê. Seja literal. NÃO use contexto de conversas anteriores." }) }); const vd = await vr.json(); contextoVisao = vd.choices?.[0]?.message?.content || "[Falha na visão]"; } catch (eVisao) { contextoVisao = "[Erro na visão]"; }
             imagemAnexadaBase64 = ''; document.getElementById('btnDraw').style.display = 'none';
         }
         if (contextoVisao) userContent = `[ANÁLISE DA IMAGEM]:\n${contextoVisao}\n\n[PERGUNTA]:\n${texto || "Analise."}`;
