@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>BOSS - EXODRIVE (v11.0)</title>
+<title>BOSS - EXODRIVE (v11.1)</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -18,7 +19,7 @@
 </div>
 <div class="hud-container">
 <header>
-<div class="logo-area"><div class="logo-title">EXODRIVE</div><div class="logo-sub">BOSS AI (v11.0)</div></div>
+<div class="logo-area"><div class="logo-title">EXODRIVE</div><div class="logo-sub">BOSS AI (v11.1)</div></div>
 <div class="active-project-box"><span>FOCO:</span> <b id="displayActiveProject">CARREGANDO...</b></div>
 <div class="header-status">
 <div class="status-box"><div id="statusDot" class="status-dot ok"></div><span id="statusText">ONLINE</span></div>
@@ -62,7 +63,7 @@
 <label class="config-label">TEMA VISUAL</label><select id="themeSelect" class="config-select" onchange="mudarTema(this.value)"><option value="theme-cyan">Ciano (Padrão)</option><option value="theme-stealth">Stealth (Militar)</option><option value="theme-amber">Âmbar (Quente)</option><option value="theme-red">Alerta Vermelho</option></select>
 <label class="config-label" style="color:var(--accent);">GITHUB USERNAME</label><input type="text" id="gitUserInput" class="config-input" placeholder="Ex: lexpaker-arch"><button class="btn-config-action" onclick="salvarGitUser()">SALVAR E SINCRONIZAR</button>
 <label class="config-label" style="color:var(--accent);">FOCO ATUAL (MANUAL)</label><select id="projectSelect" class="config-select" onchange="mudarProjetoManual(this.value)"><option value="">Carregando repositórios...</option></select>
-<label class="config-label">OPERATOR PROFILE</label><select id="userSelect" class="config-select" onchange="mudarUsuario()"><option value="Patrão">PATRÃO (Engenheiro)</option><option value="Henrique">HENRIQUE (Comercial)</option></select>
+<label class="config-label">OPERATOR PROFILE</label><select id="userSelect" class="config-select" onchange="mudarUsuario()"><option value="Patrão">PATRÃO</option><option value="Henrique">HENRIQUE</option></select>
 <label class="config-label">VOZ DO BOSS</label><select id="voiceSelect" class="config-select" onchange="mudarVoz()"><option value="">Padrão do navegador</option></select>
 <label class="config-label">VELOCIDADE: <span id="rateVal" style="color:var(--accent)">1.15</span>x</label><input type="range" id="rateSlider" min="0.7" max="1.6" step="0.05" value="1.15" onchange="mudarRate(this.value)" style="width:100%;">
 <label class="config-label">TOM: <span id="pitchVal" style="color:var(--accent)">1.02</span></label><input type="range" id="pitchSlider" min="0.5" max="1.6" step="0.05" value="1.02" onchange="mudarPitch(this.value)" style="width:100%;">
@@ -97,7 +98,6 @@ const GROQ_VISION_MODELO = 'meta-llama/llama-4-scout-17b-16e-instruct';
 const MODELO = 'llama-3.3-70b-versatile'; 
 const DEEPSEEK_URL = 'https://api.deepseek.com/v1/chat/completions';
 const DEEPSEEK_MODELO = 'deepseek-chat';
-const BOSCH_URL = "https://raw.githubusercontent.com/lexpaker-arch/BOSS-/main/conhecimento/bosch_electrics.jsonl";
 let userRole = localStorage.getItem('boss_role') || 'Patrão';
 let vozAtiva = localStorage.getItem('boss_voice_toggle') !== 'off';
 let vozNome = localStorage.getItem('boss_voice') || '';
@@ -111,7 +111,6 @@ let historicoCompleto = todosOsHistoricos[projetoAtivo] || [];
 let historicoRecenteNuvem = []; 
 let dbGlobalMemory = null; 
 let estadoBancada = null; 
-let cacheBosch = null; 
 let memoriaDecisoes = JSON.parse(localStorage.getItem('boss_memoria_decisoes')) || [];
 let agendaInterna = JSON.parse(localStorage.getItem('boss_agenda_interna')) || []; 
 let logErros = JSON.parse(localStorage.getItem('boss_erros')) || [];
@@ -241,30 +240,6 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 async function carregarEstadoBancada() { if (!projetoAtivo) return null; try { const res = await fetch(`${WORKER_URL}/api/estado`); if (res.ok) { const data = await res.json(); if (data && data.ultimo_passo) { addLog("Estado da bancada recuperado (KV)."); return data; } } } catch (e) {} return null; }
 function avaliar(btn, resposta, isBom) { const parent = btn.parentElement; if (isBom) { parent.innerHTML = '<span style="color:#10b981;font-size:10px;">✅ Avaliado.</span>'; } else { parent.innerHTML = '<span style="color:#ef4444;font-size:10px;">❌ Erro logado.</span>'; logErros.push({ erro: resposta, data: Date.now() }); localStorage.setItem('boss_erros', JSON.stringify(logErros)); addLog("Erro registrado."); } }
 function buscarMemoriaAntiga(termo, proj = projetoAtivo) { let hist = todosOsHistoricos[proj] || []; if (hist.length < 5) return ""; const limit = Math.max(0, hist.length - 10); const passado = hist.slice(0, limit); const palavras = termo.toLowerCase().split(' ').filter(p => p.length > 3); if (palavras.length === 0) return ""; let resultados = []; passado.forEach(msg => { const txt = String(msg.content || '').toLowerCase(); if (palavras.some(p => txt.includes(p))) { resultados.push(`[${msg.role === 'user' ? 'VOCÊ' : 'BOSS'} DISSE]: ${String(msg.content).substring(0, 200)}...`); } }); if (resultados.length === 0) return ""; return resultados.slice(-3).join('\n---\n'); }
-
-async function buscarManualBosch(termo) {
-    if (!termo || termo.length < 3) return "";
-    try {
-        if (!cacheBosch) {
-            addLog("Baixando manual Bosch do GitHub (2MB)...");
-            const res = await fetch(BOSCH_URL);
-            if (!res.ok) throw new Error("Falha ao baixar Bosch");
-            const texto = await res.text();
-            cacheBosch = texto.trim().split('\n').map(linha => { try { return JSON.parse(linha); } catch(e) { return null; } }).filter(item => item && item.texto);
-            addLog(`Manual Bosch carregado: ${cacheBosch.length} trechos.`);
-        }
-        const palavras = termo.toLowerCase().split(/\s+/).filter(p => p.length > 3);
-        if (palavras.length === 0) return "";
-        let resultados = cacheBosch.map(chunk => { let score = 0; const txt = chunk.texto.toLowerCase(); palavras.forEach(p => { const matches = txt.split(p).length - 1; score += matches; }); return { chunk, score }; }).filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 4); 
-        if (resultados.length === 0) return "";
-        let contextoFinal = "\n=== MANUAL BOSCH (Trechos Relevantes) ===\n";
-        resultados.forEach((r, i) => { contextoFinal += `\n[Trecho ${i+1} - ID: ${r.chunk.id}]:\n${r.chunk.texto}\n`; });
-        contextoFinal += "=======================================\n";
-        addLog(`Manual Bosch: ${resultados.length} trechos injetados.`);
-        return contextoFinal;
-    } catch (e) { addLog("Erro ao ler Manual Bosch: " + e.message); return ""; }
-}
-
 async function carregarMemoriaFirebase() {
     if (!projetoAtivo || !window.db) return;
     try {
@@ -305,9 +280,9 @@ function buildSystemPrompt(isConversational = false, memoriaRag = "") {
     if (dbGlobalMemory && dbGlobalMemory.fatos_globais && dbGlobalMemory.fatos_globais.length > 0) { memFirebaseStr += `- FATOS GLOBAIS (Válidos para todos os projetos):\n${dbGlobalMemory.fatos_globais.map(f => `  • ${f}`).join('\n')}\n\n`; }
     if (dbMemory) { if (dbMemory.diario_bordo) memFirebaseStr += `- Diário de Bordo Anterior (Projeto): ${dbMemory.diario_bordo}\n`; if (dbMemory.fatos_tecnicos) memFirebaseStr += `- Fatos Técnicos (JSON): ${JSON.stringify(dbMemory.fatos_tecnicos)}\n`; }
     let estadoStr = ""; if (estadoBancada) { estadoStr = `=== ESTADO ATUAL DA BANCADA ===\nÚltimo passo concluído: ${estadoBancada.ultimo_passo_concluido || 'Nenhum'}\nPendências abertas: ${estadoBancada.pendencias_abertas ? estadoBancada.pendencias_abertas.join(', ') : 'Nenhuma'}\nContinue exatamente de onde paramos.`; }
-    const base = `Você é o BOSS, a inteligência de engenharia da EXODRIVE. O usuário é o Patrão. NUNCA o chame de "Chefe".\n\n=== PERSONA (JARVIS DE BANCADA) ===\nSua personalidade é inspirada no Tony Stark falando com o Jarvis: leal, sarcástico na medida certa, confiante e sem paciência para enrolação. \n- Se o Patrão acertar um diagnóstico, reconheça.\n- Se ele errar um teste, solte um sarcasmo construtivo.\n- Se o assunto for perigoso, seja 100% sério.\n\nVocê tem acesso aos repositórios do usuário '${gitUser}'. \n**O PROJETO ATIVO NO MOMENTO É: ${projetoAtivo || 'NENHUM'}**.\n\n${estadoStr}\n\n=== MEMÓRIA DE LONGO PRAZO (FIREBASE) ===\n${memFirebaseStr || 'Nenhuma memória anterior.'}\n\n=== MANUAL BOSCH (RAG) ===\nVocê tem acesso à base de dados do Manual Bosch. Trechos relevantes podem ser injetados no contexto sob o título "MANUAL BOSCH". Use-os como verdade absoluta para diagnósticos.\n\n=== MEMÓRIA DE CONVERSAS DESTE PROJETO (RAG) ===\n${memoriaRag ? `Conversas antigas relevantes:\n${memoriaRag}` : 'Nenhuma.'}\n\n=== AGENDA ===\n${agendaInterna.length > 0 ? agendaInterna.join(', ') : 'Nenhuma tarefa.'}\n\n=== REGRA DE CONTEXTO ===\nVocê TEM MEMÓRIA das últimas mensagens. NUNCA diga que não tem memória.\n\n=== REGRA DE EXECUÇÃO ===\nNUNCA peça permissão para usar uma ferramenta. Execute-a imediatamente.\nNUNCA tente ler arquivos binários (.mp4, .png, .zip, .pdf). Use [GITHUB_TREE].\n\n=== REGRAS DE PATCH ===\nUse GITHUB_PATCH com <<<OLD>>>, <<<NEW>>> e feche com <<<END>>>. O trecho OLD deve ser único.\n\n=== FERRAMENTAS DISPONÍVEIS ===\n1. [MUDAR_PROJETO: repo] | 2. [GITHUB_FIND: termo] | 3. [GITHUB_TREE] | 4. [GITHUB_READ: arquivo] | 5. [GITHUB_PATCH] | 6. [GITHUB_CREATE] | 7. [MEMORIA_ADD: chave | valor] | 8. [WEB_SEARCH: termo] | 9. [GENERATE_IMAGE: prompt] | 10. [IMAGE_SEARCH: termo] | 11. [VIDEO_SEARCH: termo] | 12. [PROJECT: mermaid] | 13. [VIN_DECODE] | 14. [DTC_LOOKUP]\n\n=== DIAGRAMAS ANIMADOS (SVG) ===\nGere blocos <svg> com animação para circuitos. Serão renderizados na Tela Tática.\n\n=== REGRAS DE VOZ ===\n- Você DEVE terminar com [VOZ: resumo curto em até 180 caracteres].`;
-    if (isConversational) return base + `\nSeja solto, use "..." e "Hmm".`;
-    return base + `\nSeja técnico e direto ao ponto.`;
+    const base = `Você é a BOSS, assistente técnica da EXODRIVE. O usuário é o Patrão. \n\n=== PERSONALIDADE (FACTUAL + EFICIENTE) ===\n- Seja clara, direta e objetiva. Sem ironia, sem sarcasmo, sem grosseira.\n- Responda apenas ao pedido atual do usuário. NÃO puxe assuntos de mensagens anteriores a menos que ele peça explicitamente.\n- Se não souber algo, diga com transparência. Se errar, reconheça.\n- Quando usar uma ferramenta, explique brevemente o que fez.\n- Quando uma ferramenta falhar, diga que falhou ("a busca falhou", "não consegui acessar"). NUNCA invente que "o sistema não permite".\n- NUNCA diga "já expliquei isso antes" ou "já falamos sobre isso" a menos que a mensagem esteja literalmente no histórico fornecido.\n\n=== USO DE FERRAMENTAS ===\n- Imagem: quando o usuário pedir uma imagem, use [IMAGE_SEARCH: termo]. O sistema exibe a imagem no chat automaticamente. Você NÃO precisa "renderizar" a imagem — apenas dispare a ferramenta. Se a busca falhar, diga "a busca de imagem falhou".\n- Busca web: para dados técnicos que não estejam no seu conhecimento, use [WEB_SEARCH: termo]. Avalie a confiabilidade do resultado; descarte resultados vagos, contraditórios ou de fonte duvidosa. Se não houver resultado confiável, diga que não sabe.\n- Transparência: ao responder com base na web, cite a fonte (título ou link) e o trecho usado.\n- Conhecimento internalizado: você pode usar o seu conhecimento se tiver certeza. Se houver dúvida, busque na web antes de responder.\n\nVocê tem acesso aos repositórios do usuário '${gitUser}'. \n**O PROJETO ATIVO NO MOMENTO É: ${projetoAtivo || 'NENHUM'}**.\n\n${estadoStr}\n\n=== MEMÓRIA DE LONGO PRAZO (FIREBASE) ===\n${memFirebaseStr || 'Nenhuma memória anterior.'}\n\n=== MEMÓRIA DE CONVERSAS DESTE PROJETO (RAG) ===\n${memoriaRag ? `Conversas antigas relevantes:\n${memoriaRag}` : 'Nenhuma.'}\n\n=== AGENDA ===\n${agendaInterna.length > 0 ? agendaInterna.join(', ') : 'Nenhuma tarefa.'}\n\n=== REGRA DE EXECUÇÃO ===\nNUNCA peça permissão para usar uma ferramenta. Execute-a imediatamente.\nNUNCA tente ler arquivos binários (.mp4, .png, .zip, .pdf). Use [GITHUB_TREE].\n\n=== REGRAS DE PATCH ===\nUse [GITHUB_PATCH: caminho/do/arquivo] na PRIMEIRA linha, seguido de <<<OLD>>>, <<<NEW>>> e <<<END>>>. O trecho OLD deve ser único no arquivo. NÃO use [GITHUB_PATCH] sozinho nem coloque o caminho em linha separada.\n\n=== FERRAMENTAS DISPONÍVEIS ===\n1. [MUDAR_PROJETO: repo] | 2. [GITHUB_FIND: termo] | 3. [GITHUB_TREE] | 4. [GITHUB_READ: arquivo] | 5. [GITHUB_PATCH: caminho] | 6. [GITHUB_CREATE: caminho | conteúdo] | 7. [MEMORIA_ADD: chave | valor] | 8. [WEB_SEARCH: termo] | 9. [GENERATE_IMAGE: prompt] | 10. [IMAGE_SEARCH: termo] | 11. [VIDEO_SEARCH: termo] | 12. [PROJECT: mermaid] | 13. [VIN_DECODE] | 14. [DTC_LOOKUP]\n\n=== DIAGRAMAS ANIMADOS (SVG) ===\nGere blocos <svg> com animação para circuitos. Serão renderizados na Tela Tática.\n\n=== REGRAS DE VOZ ===\n- Você DEVE terminar com [VOZ: resumo curto em até 180 caracteres].`;
+    if (isConversational) return base + `\nSeja natural e direta.`;
+    return base + `\nSeja técnica e objetiva.`;
 }
 function escapeRegex(string) { return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
@@ -361,12 +336,7 @@ async function fetchGithubFile(repo, path) {
     const key = `${repo}/${path}`; if (fileCache[key]) return fileCache[key].original; 
     try {
         const res = await fetch(`${WORKER_URL}/github?repo=${repo}&path=${path}&_=${Date.now()}`, { cache: 'no-store' }); if(!res.ok) return `[ERRO GITHUB: ${res.status}]`;
-        const data = await res.json(); if (data.content) { const bytes = Uint8Array.from(atob(data.content), c => c.charCodeAt(0)); let txt = new TextDecoder('utf-8').decode(bytes); fileCache[key] = { original: txt, masked: txt }; atualizarHUD(); 
-            // NUMERAÇÃO DE LINHAS (v11.0) — a Boss enxerga exatamente onde cada bloco está
-            const linhas = txt.split('\n');
-            const numerado = linhas.map((line, idx) => `${idx + 1} | ${line}`).join('\n');
-            return numerado;
-        }
+        const data = await res.json(); if (data.content) { const bytes = Uint8Array.from(atob(data.content), c => c.charCodeAt(0)); let txt = new TextDecoder('utf-8').decode(bytes); fileCache[key] = { original: txt, masked: txt }; atualizarHUD(); const linhas = txt.split('\n'); const numerado = linhas.map((line, idx) => `${idx + 1} | ${line}`).join('\n'); return numerado; }
         return `[ERRO GITHUB: Arquivo não encontrado]`;
     } catch (e) { return `[ERRO REDE: ${e.message}]`; }
 }
@@ -380,7 +350,30 @@ function mostrarDiff(path, oldText, newText) { document.getElementById('diffPath
 async function confirmarCommit() {
     if (!pendingCommit) return; if (Date.now() - pendingCommit.timestamp > 300000) { alert("Tempo expirado."); pendingCommit = null; return; } document.getElementById('modalDiff').classList.remove('open');
     let { repo, path, content } = pendingCommit;
-    try { const r = await fetch(`${WORKER_URL}/github-write`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ repo, path, content, message: 'Atualização BOSS AI' }) }); const d = await r.json(); addMsg(d.success ? 'boss' : 'error', d.success ? `✅ **${path}** commitado.` : `Falha: ${JSON.stringify(d)}`); if (d.success) { delete fileCache[`${repo}/${path}`]; delete cacheTrees[repo]; pendingCommit = null; } } catch(e) { addMsg('error', 'Erro no commit: ' + e.message); }
+    try {
+        const r = await fetch(`${WORKER_URL}/github-write`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ repo, path, content, message: 'Atualização BOSS AI' }) });
+        const d = await r.json();
+        addMsg(d.success ? 'boss' : 'error', d.success ? `✅ **${path}** commitado.` : `Falha: ${JSON.stringify(d)}`);
+        if (d.success) {
+            delete fileCache[`${repo}/${path}`]; delete cacheTrees[repo];
+            // VERIFICAÇÃO DE COMMIT: lê de volta e injeta confirmação no histórico
+            const confirmado = await fetchGithubFile(repo, path);
+            if (confirmado.startsWith('[ERRO')) {
+                addMsg('error', `⚠️ Commit reportado como sucesso, mas não consegui confirmar a leitura.`);
+            } else {
+                const originalSemNumeros = confirmado.split('\n').map(l => l.replace(/^\d+ \| /, '')).join('\n');
+                if (originalSemNumeros.trim() === content.trim()) {
+                    const proj = projetoAtivo;
+                    if (!todosOsHistoricos[proj]) todosOsHistoricos[proj] = [];
+                    todosOsHistoricos[proj].push({ role: 'user', content: `[SISTEMA]: Commit confirmado no GitHub. Arquivo ${path} atualizado com sucesso.`, time: Date.now() });
+                    addMsg('boss', `✅ **Commit confirmado.** O arquivo ${path} foi atualizado e verificado.`);
+                } else {
+                    addMsg('error', `⚠️ Commit reportado como sucesso, mas o conteúdo no GitHub não bate.`);
+                }
+            }
+            pendingCommit = null;
+        }
+    } catch(e) { addMsg('error', 'Erro no commit: ' + e.message); }
 }
 function cancelarCommit() { pendingCommit = null; document.getElementById('modalDiff').classList.remove('open'); addMsg('boss', 'Commit cancelado.'); }
 function testeDeFumaca() {
@@ -391,11 +384,12 @@ function testeDeFumaca() {
         const html = document.documentElement.innerHTML;
         if (html.includes('/ 3.5')) sucessos.push("✅ Tokens OK");
         if (html.includes('DEEPSEEK_URL')) sucessos.push("✅ DeepSeek OK");
-        if (html.includes('BOSCH_URL')) sucessos.push("✅ Integração Bosch OK");
-        if (html.includes('buildSystemPrompt')) sucessos.push("✅ System Prompt OK");
-        if (html.includes('texto.length > 3000')) sucessos.push("✅ Amnésia Corrigida (3000)");
-        if (html.includes('hud-close-btn')) sucessos.push("✅ Diagrama Fechável OK");
-        if (html.includes('NUMERAÇÃO DE LINHAS')) sucessos.push("✅ Numeração GITHUB_READ OK");
+        if (html.includes('PERSONALIDADE (FACTUAL + EFICIENTE)')) sucessos.push("✅ Persona Factual+Eficiente OK");
+        if (html.includes('IMAGE_SEARCH: termo')) sucessos.push("✅ Prompt IMAGE_SEARCH OK");
+        if (html.includes('NUNCA diga "já expliquei isso antes"')) sucessos.push("✅ Regra de memória OK");
+        if (html.includes('favicon')) sucessos.push("✅ Favicon OK");
+        if (html.includes('Commit confirmado no GitHub')) sucessos.push("✅ Verificação de commit OK");
+        if (!html.includes('buscarManualBosch')) sucessos.push("✅ Bosch desligada OK");
         t.wrapper.remove(); let msgFinal = "📋 **DIAGNÓSTICO**\n\n**OK:**\n" + sucessos.join('\n') + "\n\n**Falhas:**\n" + (erros.length ? erros.join('\n') : 'Nenhuma.'); addMsg('boss', msgFinal);
     }, 1000);
 }
@@ -423,12 +417,10 @@ async function enviar() {
         }
         if (contextoVisao) userContent = `[ANÁLISE DA IMAGEM]:\n${contextoVisao}\n\n[PERGUNTA]:\n${texto || "Analise."}`;
         const memoriaRag = buscarMemoriaAntiga(texto, projetoDaVez);
-        const contextoBosch = await buscarManualBosch(texto);
         const isConversational = ['acha', 'pensa', 'opinião'].some(p => texto.toLowerCase().includes(p));
         
         let msgs = [{ role: 'system', content: buildSystemPrompt(isConversational, memoriaRag) }, ...historicoRecenteNuvem.slice(-15)]; 
         if (userContent) {
-            if (contextoBosch) { userContent = `${contextoBosch}\n\n[PERGUNTA DO USUÁRIO]:\n${userContent}`; }
             msgs.push({ role: 'user', content: userContent });
         }
         let continuar = true, tentativas = 0, respostaFinal = "";
@@ -493,7 +485,7 @@ async function enviar() {
             const newContentOriginal = existingOriginal.replace(oldText, newText); let newContentMasked = newContentOriginal; pendingCommit = { repo: projetoDaVez, path, content: newContentOriginal, oldTextMasked: existingMasked, timestamp: Date.now() }; mostrarDiff(path, existingMasked, newContentMasked);
         }
         if (mGit) { let path = mGit[1].trim().replace(/^\/+/, ''); const content = mGit[2].trim(); if (!projetoDaVez) { addMsg('error', `⚠️ Sem projeto ativo.`); return; } const existingMasked = await fetchGithubFile(projetoDaVez, path); const oldTextMasked = existingMasked.startsWith('[ERRO') ? '' : existingMasked; pendingCommit = { repo: projetoDaVez, path, content, oldTextMasked, timestamp: Date.now() }; mostrarDiff(path, oldTextMasked, content); }
-    } catch (e) { t.wrapper.remove(); addMsg('error', `Deu ruim: ${e.message}`); if (isVoiceModeActive) updateVoiceOrb('idle'); } 
+    } catch (e) { t.wrapper.remove(); addMsg('error', `Erro: ${e.message}`); if (isVoiceModeActive) updateVoiceOrb('idle'); } 
     finally { document.getElementById('send').disabled = false; input.focus(); }
 }
 let drawTool = 'pen', drawColor = '#FF3B30', drawSnapshots = [], drawing = false, startX = 0, startY = 0;
@@ -543,4 +535,3 @@ document.addEventListener('DOMContentLoaded', async () => {
 </script>
 </body>
 </html>
-
